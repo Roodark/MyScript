@@ -3,19 +3,56 @@ local MAIN_URL = "https://raw.githubusercontent.com/Roodark/MyScript/refs/heads/
 
 if game.PlaceId ~= ALLOWED_PLACE_ID then return end
 
-local ok, src = pcall(game.HttpGet, game, MAIN_URL)
-if not ok or not src or #src == 0 then
-    warn("[ScriptElite] Load failed: " .. tostring(MAIN_URL))
-    return
+local function fetchSource(url)
+	local attempts = {
+		function() return game:HttpGet(url) end,
+		function()
+			local req = (syn and syn.request) or (http and http.request) or http_request or request
+			if not req then return nil end
+			local r = req({ Url = url, Method = "GET" })
+			return r and r.Body or nil
+		end,
+		function()
+			if not fetch then return nil end
+			return fetch(url)
+		end,
+	}
+	for _, fn in ipairs(attempts) do
+		local ok, src = pcall(fn)
+		if ok and type(src) == "string" and #src > 0 then
+			return src
+		end
+	end
+	return nil
 end
 
-local fn, err = loadstring(src)
-if not fn then
-    warn("[ScriptElite] Parse error: " .. tostring(err))
-    return
+local function compile(src)
+	local attempts = {
+		function() return loadstring(src, "=SniperArena") end,
+		function() return load(src, "=SniperArena") end,
+	}
+	for _, fn in ipairs(attempts) do
+		local ok, res = pcall(fn)
+		if ok and type(res) == "function" then
+			return res
+		end
+	end
+	return nil
 end
 
-local runOk, runErr = pcall(fn)
-if not runOk then
-    warn("[ScriptElite] Runtime error: " .. tostring(runErr))
-end
+task.spawn(function()
+	local lp = game:GetService("Players").LocalPlayer
+	if not lp then return end
+	for _ = 1, 40 do
+		if lp:FindFirstChild("PlayerGui") then break end
+		task.wait(0.25)
+	end
+
+	local src = fetchSource(MAIN_URL)
+	if not src then return end
+
+	local fn = compile(src)
+	if not fn then return end
+
+	pcall(fn)
+end)

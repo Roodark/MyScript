@@ -1,7 +1,4 @@
-local ALLOWED_PLACE_ID = 122446657157717
 local MAIN_URL = "https://raw.githubusercontent.com/Roodark/MyScript/refs/heads/main/SniperArena"
-
-if game.PlaceId ~= ALLOWED_PLACE_ID then return end
 
 local function fetchSource(url)
 	local attempts = {

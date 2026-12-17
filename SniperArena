@@ -1,14 +1,15 @@
-local LOGO_IMAGE   = "rbxassetid://111361940173275"
+local LOGO_IMAGE = "rbxassetid://111361940173275"
 local TOGGLE_IMAGE_OPEN = "rbxassetid://131987973097888"
 local TOGGLE_IMAGE_CLOSED = "rbxassetid://134750168092679"
-local TOGGLE_SIZE  = 72
-local TOGGLE_KEY   = Enum.KeyCode.RightShift
+local TOGGLE_SIZE = 72
+local TOGGLE_KEY = Enum.KeyCode.RightShift
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local UIS = game:GetService("UserInputService")
-local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui", 15)
+if not playerGui then return end
 local camera = workspace.CurrentCamera
 
 local SUBTITLE = "B Y . X e R o 2"
@@ -17,9 +18,6 @@ local PURPLE = Color3.fromRGB(235, 235, 235)
 local PURPLE_LIGHT = Color3.fromRGB(255, 255, 255)
 local LOAD_W, LOAD_H = 340, 194
 
--- ═══════════════════════════════════════════
--- Loading Screen (จาก Ui 17-12-26)
--- ═══════════════════════════════════════════
 local loadGui = Instance.new("ScreenGui")
 loadGui.Name = "LoadingScreen"
 loadGui.ResetOnSpawn = false
@@ -129,9 +127,7 @@ percent.Text = "0%"
 percent.ZIndex = 2
 percent.Parent = card
 
-local info = TweenInfo.new(LOAD_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
-TweenService:Create(barFill, info, {Size = UDim2.fromScale(1, 1)}):Play()
-
+TweenService:Create(barFill, TweenInfo.new(LOAD_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {Size = UDim2.fromScale(1, 1)}):Play()
 local start = os.clock()
 while true do
 	local t = math.clamp((os.clock() - start) / LOAD_TIME, 0, 1)
@@ -156,31 +152,30 @@ task.wait(0.4)
 loadConn:Disconnect()
 loadGui:Destroy()
 
--- ═══════════════════════════════════════════
--- Main Script (UI ONLY โครงจาก Ui 17-12-26)
--- ═══════════════════════════════════════════
 local player = Players.LocalPlayer
 camera = workspace.CurrentCamera
 local BG = Color3.fromRGB(12, 12, 12)
 local ROW = Color3.fromRGB(22, 22, 22)
 local WHITE = Color3.new(1, 1, 1)
-
 local BASE_W, BASE_H = 680, 450
-local IS_MOBILE = UIS.TouchEnabled and (not UIS.KeyboardEnabled or not UIS.MouseEnabled)
 
 local function hasImage(id)
 	return id ~= nil and id ~= "" and id ~= "rbxassetid://0"
 end
-
 local function new(class, props, parent)
 	local o = Instance.new(class)
 	for k, v in pairs(props) do o[k] = v end
 	o.Parent = parent
 	return o
 end
-
 local function corner(p, r) return new("UICorner", {CornerRadius = UDim.new(0, r)}, p) end
 local function stroke(p, c, t) return new("UIStroke", {Color = c, Thickness = t, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}, p) end
+local function isPointer(i)
+	return i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch
+end
+local function isMove(i)
+	return i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch
+end
 
 local ICONS = {
 	["crosshair"] = {16898613044, 453, 869},
@@ -214,14 +209,6 @@ local function icon(parent, name, size, color, props)
 	return img
 end
 
-local function isPointer(i)
-	return i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch
-end
-local function isMove(i)
-	return i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch
-end
-
-playerGui = player:WaitForChild("PlayerGui")
 for _, n in ipairs({"ScriptEliet", "SecurityDevMenu", "VersionLabel", "BoxESP", "FOVIndicator"}) do
 	local oldGui = playerGui:FindFirstChild(n)
 	if oldGui then oldGui:Destroy() end
@@ -234,7 +221,6 @@ local gui = new("ScreenGui", {
 	ZIndexBehavior = Enum.ZIndexBehavior.Global,
 	IgnoreGuiInset = true,
 }, playerGui)
-
 gui.AncestryChanged:Connect(function()
 	if not gui.Parent then gui.Parent = playerGui end
 end)
@@ -299,7 +285,6 @@ panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(syncSize)
 syncSize()
 
 local header = new("Frame", {Size = UDim2.new(1, 0, 0, 70), BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 2}, panel)
-
 if hasImage(LOGO_IMAGE) then
 	new("ImageLabel", {
 		Image = LOGO_IMAGE, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit,
@@ -312,7 +297,6 @@ else
 		Size = UDim2.fromOffset(60, 50), Position = UDim2.fromOffset(0, 14), BackgroundTransparency = 1, ZIndex = 2,
 	}, header)
 end
-
 new("TextLabel", {
 	Text = 'ScriptEliet<font color="#FFFFFF">Dev</font>', RichText = true,
 	Font = Enum.Font.GothamBlack, TextSize = 26, TextColor3 = WHITE, TextXAlignment = Enum.TextXAlignment.Left,
@@ -358,7 +342,6 @@ local content = new("Frame", {
 	BackgroundTransparency = 1, LayoutOrder = 2, ZIndex = 2,
 }, panel)
 new("UIListLayout", {Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder}, content)
-
 minBtn.MouseButton1Click:Connect(function() content.Visible = not content.Visible end)
 
 local COL_GAP = 8
@@ -464,27 +447,20 @@ local function makeToggle(parent, iconName, text, default, order, onChange)
 
 	local state = default == true
 	local busy = false
-
 	local function applyState(nextState, notify)
 		state = nextState == true
-		local tInfo = TweenInfo.new(0.15, Enum.EasingStyle.Quad)
-		TweenService:Create(sw, tInfo, {BackgroundColor3 = state and PURPLE or offColor}):Play()
-		TweenService:Create(knob, tInfo, {Position = state and UDim2.new(1, -23, 0.5, -10) or UDim2.new(0, 3, 0.5, -10)}):Play()
+		local info = TweenInfo.new(0.15, Enum.EasingStyle.Quad)
+		TweenService:Create(sw, info, {BackgroundColor3 = state and PURPLE or offColor}):Play()
+		TweenService:Create(knob, info, {Position = state and UDim2.new(1, -23, 0.5, -10) or UDim2.new(0, 3, 0.5, -10)}):Play()
 		st.Color = state and PURPLE_LIGHT or offStroke
-
-		if notify and onChange then
-			local ok, err = pcall(onChange, state)
-			if not ok then warn("[ScriptEliet] Toggle error: " .. tostring(err)) end
-		end
+		if notify and onChange then pcall(onChange, state) end
 	end
-
 	sw.Activated:Connect(function()
 		if busy then return end
 		busy = true
 		applyState(not state, true)
 		task.defer(function() busy = false end)
 	end)
-
 	if onChange then pcall(onChange, state) end
 	return sw, function(value) applyState(value, true) end
 end
@@ -517,7 +493,7 @@ local function makeSlider(parent, iconName, text, min, max, default, decimals, o
 		local v = min + a * (max - min)
 		if decimals == 0 then v = math.floor(v + 0.5) end
 		valLabel.Text = decimals == 0 and string.format("%d", v) or string.format("%." .. decimals .. "f", v)
-		if onValueChanged then onValueChanged(v) end
+		if onValueChanged then pcall(onValueChanged, v) end
 	end
 	setAlpha((default - min) / (max - min))
 
@@ -562,15 +538,12 @@ local function makeDropdown(parent, iconName, text, options, default, order, onC
 		o.MouseButton1Click:Connect(function()
 			btn.Text = opt
 			list.Visible = false
-			if onChanged then onChanged(opt) end
+			if onChanged then pcall(onChanged, opt) end
 		end)
 	end
 	btn.MouseButton1Click:Connect(function() list.Visible = not list.Visible end)
 end
 
--- ═══════════════════════════════════════════
--- ESP & AIMBOT LOGIC (โค้ดเดิมจาก SniperArena)
--- ═══════════════════════════════════════════
 local ESPState = { Enabled = false, Box = false, Health = false, Name = false, Distance = false, Highlight = false }
 local ESPSettings = {
 	BoxColor = Color3.fromRGB(255, 70, 70),
@@ -816,9 +789,6 @@ task.spawn(function()
 	end
 end)
 
--- ═══════════════════════════════════════════
--- FOV Indicator
--- ═══════════════════════════════════════════
 local fovGui = new("ScreenGui", {Name = "FOVIndicator", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 4}, playerGui)
 local fovCircle = new("Frame", {
 	Name = "FOVCircle", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
@@ -845,7 +815,6 @@ if camera then
 	camera:GetPropertyChangedSignal("ViewportSize"):Connect(function() updateFOVCircle(currentFOV) end)
 end
 
--- Aimbot Variables
 local aimEnabled = false
 local aimPartName = "Head"
 local aimWallCheck = false
@@ -917,9 +886,6 @@ RunService:BindToRenderStep("ScriptElite_FOV_AimAssist", Enum.RenderPriority.Cam
 	end
 end)
 
--- ═══════════════════════════════════════════
--- Sections (ผูก_LOGIC เดิมเข้ากับ UI ใหม่)
--- ═══════════════════════════════════════════
 local aimSec = makeSection("Aimbot", "crosshair", 1, true)
 makeToggle(aimSec, "crosshair", "Enable Aimbot", false, 1, function(enabled)
 	aimEnabled = enabled
@@ -946,9 +912,6 @@ makeSlider(espSec, "map-pin", "ESP Range", 10, 500, ESPRangeMeters, 0, 7, functi
 	updateESPMaxStuds()
 end)
 
--- ═══════════════════════════════════════════
--- Toggle Menu & Toggle Button
--- ═══════════════════════════════════════════
 local toggleBtn
 local function setToggleImage(imageId) toggleBtn.Image = imageId end
 local function toggleMenu()
@@ -957,7 +920,8 @@ local function toggleMenu()
 end
 
 toggleBtn = new("ImageButton", {
-	Name = "ToggleButton", BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false,
+	Name = "ToggleButton",
+	BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false,
 	Image = TOGGLE_IMAGE_OPEN, ScaleType = Enum.ScaleType.Fit,
 	Size = UDim2.fromOffset(TOGGLE_SIZE, TOGGLE_SIZE),
 	AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), ZIndex = 50,

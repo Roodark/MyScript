@@ -1,6 +1,3 @@
--- ═══════════════════════════════════════════
--- SniperArena (Logic เดิม 100%) + UI ใหม่จาก Ui 17-12-26
--- ═══════════════════════════════════════════
 local LOGO_IMAGE   = "rbxassetid://111361940173275"
 local TOGGLE_IMAGE_OPEN = "rbxassetid://131987973097888"
 local TOGGLE_IMAGE_CLOSED = "rbxassetid://134750168092679"

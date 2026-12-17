@@ -1,26 +1,21 @@
 local ALLOWED_PLACE_ID = 122446657157717
-local MAIN_URL = "https://raw.githubusercontent.com/Roodark/MyScript/refs/heads/main/ScriptEliteMain"
-local FALLBACK_URL = "https://raw.githubusercontent.com/Roodark/MyScript/refs/heads/main/ScriptEliteFallback"
+local MAIN_URL = "https://raw.githubusercontent.com/Roodark/MyScript/refs/heads/main/SniperArena"
 
-local function fetchAndRun(url)
-    local ok, src = pcall(game.HttpGet, game, url)
-    if not ok or not src or #src == 0 then
-        warn("[ScriptElite] Load failed: " .. tostring(url))
-        return
-    end
-    local fn, err = loadstring(src)
-    if not fn then
-        warn("[ScriptElite] Parse error: " .. tostring(err))
-        return
-    end
-    local runOk, runErr = pcall(fn)
-    if not runOk then
-        warn("[ScriptElite] Runtime error: " .. tostring(runErr))
-    end
+if game.PlaceId ~= ALLOWED_PLACE_ID then return end
+
+local ok, src = pcall(game.HttpGet, game, MAIN_URL)
+if not ok or not src or #src == 0 then
+    warn("[ScriptElite] Load failed: " .. tostring(MAIN_URL))
+    return
 end
 
-if game.PlaceId == ALLOWED_PLACE_ID then
-    fetchAndRun(MAIN_URL)
-else
-    fetchAndRun(FALLBACK_URL)
+local fn, err = loadstring(src)
+if not fn then
+    warn("[ScriptElite] Parse error: " .. tostring(err))
+    return
+end
+
+local runOk, runErr = pcall(fn)
+if not runOk then
+    warn("[ScriptElite] Runtime error: " .. tostring(runErr))
 end

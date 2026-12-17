@@ -1,1 +1,982 @@
-local LOGO_IMAGE="rbxassetid://128379472796326" local TOGGLE_IMAGE_OPEN="rbxassetid://131987973097888" local TOGGLE_IMAGE_CLOSED="rbxassetid://134750168092679" local TOGGLE_SIZE=72 local TOGGLE_KEY=Enum.KeyCode.RightShift local Players=game:GetService("Players") local TweenService=game:GetService("TweenService") local RunService=game:GetService("RunService") local UIS=game:GetService("UserInputService") local playerGui=Players.LocalPlayer:WaitForChild("PlayerGui") local camera=workspace.CurrentCamera local TITLE="ScriptEliet" local TITLE_ACCENT="Dev" local SUBTITLE="B Y . X e R o 2" local LOAD_TIME=3 local PURPLE=Color3.fromRGB(140,40,255) local PURPLE_LIGHT=Color3.fromRGB(190,120,255) local BASE_W,BASE_H=340,194 local WIGGLE_HEIGHT=4 local WIGGLE_ANGLE=6 local WIGGLE_SPEED=6 local gui=Instance.new("ScreenGui") gui.Name="LoadingScreen" gui.ResetOnSpawn=false gui.IgnoreGuiInset=true gui.DisplayOrder=1000000 gui.Parent=playerGui local card=Instance.new("Frame") card.AnchorPoint=Vector2.new(0.5,0.5) card.Position=UDim2.fromScale(0.5,0.5) card.Size=UDim2.fromOffset(BASE_W,BASE_H) card.BackgroundColor3=Color3.fromRGB(10,6,20) card.BorderSizePixel=0 card.Parent=gui Instance.new("UICorner",card).CornerRadius=UDim.new(0,14) local cardStroke=Instance.new("UIStroke") cardStroke.Color=PURPLE cardStroke.Thickness=2.5 cardStroke.ApplyStrokeMode=Enum.ApplyStrokeMode.Border cardStroke.Parent=card local grad=Instance.new("UIGradient") grad.Rotation=90 grad.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(30,10,60)),ColorSequenceKeypoint.new(0.5,Color3.fromRGB(8,5,16)),ColorSequenceKeypoint.new(1,Color3.fromRGB(35,10,70))}) grad.Parent=card local uiScale=Instance.new("UIScale") uiScale.Parent=card local function rescale() local vp=camera.ViewportSize local s=math.min(vp.X*0.92/340,vp.Y*0.92/650) uiScale.Scale=math.clamp(s,0.4,1.25) end rescale() camera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale) local titleRow=Instance.new("Frame") titleRow.AnchorPoint=Vector2.new(0.5,0.5) titleRow.Position=UDim2.new(0.5,0,0,52) titleRow.Size=UDim2.fromOffset(0,44) titleRow.AutomaticSize=Enum.AutomaticSize.X titleRow.BackgroundTransparency=1 titleRow.Parent=card local layout=Instance.new("UIListLayout") layout.FillDirection=Enum.FillDirection.Horizontal layout.HorizontalAlignment=Enum.HorizontalAlignment.Center layout.VerticalAlignment=Enum.VerticalAlignment.Center layout.SortOrder=Enum.SortOrder.LayoutOrder layout.Parent=titleRow local letters={} local function addLetters(text,color) for i=1,#text do local holder=Instance.new("Frame") holder.Size=UDim2.fromOffset(0,44) holder.AutomaticSize=Enum.AutomaticSize.X holder.BackgroundTransparency=1 holder.LayoutOrder=#letters+1 holder.Parent=titleRow local l=Instance.new("TextLabel") l.AnchorPoint=Vector2.new(0,0.5) l.Position=UDim2.fromScale(0,0.5) l.Size=UDim2.fromOffset(0,0) l.AutomaticSize=Enum.AutomaticSize.XY l.BackgroundTransparency=1 l.Font=Enum.Font.GothamBlack l.TextSize=32 l.TextColor3=color l.Text=text:sub(i,i) l.Parent=holder table.insert(letters,l) end end addLetters(TITLE,Color3.new(1,1,1)) addLetters(TITLE_ACCENT,PURPLE) local sub=Instance.new("TextLabel") sub.AnchorPoint=Vector2.new(0.5,0.5) sub.Position=UDim2.new(0.5,0,0,90) sub.Size=UDim2.fromOffset(300,16) sub.BackgroundTransparency=1 sub.Font=Enum.Font.GothamMedium sub.TextSize=10 sub.TextColor3=PURPLE_LIGHT sub.Text=SUBTITLE sub.Parent=card local barBack=Instance.new("Frame") barBack.AnchorPoint=Vector2.new(0.5,0.5) barBack.Position=UDim2.new(0.5,0,0,130) barBack.Size=UDim2.new(1,-60,0,8) barBack.BackgroundColor3=Color3.fromRGB(30,20,50) barBack.BorderSizePixel=0 barBack.Parent=card Instance.new("UICorner",barBack).CornerRadius=UDim.new(1,0) local barFill=Instance.new("Frame") barFill.Size=UDim2.fromScale(0,1) barFill.BackgroundColor3=PURPLE barFill.BorderSizePixel=0 barFill.Parent=barBack Instance.new("UICorner",barFill).CornerRadius=UDim.new(1,0) local percent=Instance.new("TextLabel") percent.AnchorPoint=Vector2.new(0.5,0.5) percent.Position=UDim2.new(0.5,0,0,160) percent.Size=UDim2.fromOffset(200,20) percent.BackgroundTransparency=1 percent.Font=Enum.Font.GothamMedium percent.TextSize=14 percent.TextColor3=Color3.new(1,1,1) percent.Text="0%" percent.Parent=card local t0=os.clock() local wiggle=RunService.RenderStepped:Connect(function() local t=os.clock()-t0 for i,l in ipairs(letters) do local wave=math.sin(t*WIGGLE_SPEED+i*0.6) l.Position=UDim2.new(0,0,0.5,wave*WIGGLE_HEIGHT) l.Rotation=wave*WIGGLE_ANGLE end end) local info=TweenInfo.new(LOAD_TIME,Enum.EasingStyle.Quad,Enum.EasingDirection.InOut) TweenService:Create(barFill,info,{Size=UDim2.fromScale(1,1)}):Play() local start=os.clock() while true do local t=math.clamp((os.clock()-start)/LOAD_TIME,0,1) percent.Text=math.floor(t*100).."%" if t>=1 then break end task.wait() end local fade=TweenInfo.new(0.4) for _,o in ipairs(card:GetDescendants()) do if o:IsA("TextLabel") then TweenService:Create(o,fade,{TextTransparency=1}):Play() elseif o:IsA("Frame") then TweenService:Create(o,fade,{BackgroundTransparency=1}):Play() end end TweenService:Create(card,fade,{BackgroundTransparency=1}):Play() TweenService:Create(cardStroke,fade,{Transparency=1}):Play() task.wait(0.4) wiggle:Disconnect() gui:Destroy() local player=Players.LocalPlayer camera=workspace.CurrentCamera local PURPLE=Color3.fromRGB(140,40,255) local PURPLE_LIGHT=Color3.fromRGB(190,120,255) local BG=Color3.fromRGB(10,6,20) local ROW=Color3.fromRGB(18,15,28) local WHITE=Color3.new(1,1,1) local BASE_W,BASE_H=340,650 local function hasImage(id) return id~=nil and id~="" and id~="rbxassetid://0" end local function new(class,props,parent) local o=Instance.new(class) for k,v in pairs(props) do o[k]=v end o.Parent=parent return o end local function corner(p,r) return new("UICorner",{CornerRadius=UDim.new(0,r)},p) end local function stroke(p,c,t) return new("UIStroke",{Color=c,Thickness=t,ApplyStrokeMode=Enum.ApplyStrokeMode.Border},p) end local ICONS={["crosshair"]={16898613044,453,869},["user-round"]={16898613869,967,563},["zap"]={16898613869,918,906},["eye"]={16898613353,771,563},["square"]={16898613777,869,710},["plus"]={16898613699,257,918},["user"]={16898613869,661,869},["map-pin"]={16898613613,820,257},["users"]={16898613869,967,98},["minus"]={16898613613,771,196},["x"]={16898613869,869,906},["chevron-up"]={16898612819,710,918},["chevron-down"]={16898612819,196,918},["crown"]={16898613044,404,918},["highlighter"]={16898613869,918,906}} local function icon(parent,name,size,color,props) local d=ICONS[name] local img=new("ImageLabel",{BackgroundTransparency=1,Size=UDim2.fromOffset(size,size),ImageColor3=color or WHITE,Image="rbxassetid://"..d[1],ImageRectSize=Vector2.new(48,48),ImageRectOffset=Vector2.new(d[2],d[3])},parent) if props then for k,v in pairs(props) do img[k]=v end end return img end local function isPointer(i) return i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch end local function isMove(i) return i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch end playerGui=player:WaitForChild("PlayerGui") for _,n in ipairs({"ScriptEliet","SecurityDevMenu"}) do local oldGui=playerGui:FindFirstChild(n) if oldGui then oldGui:Destroy() end end gui=new("ScreenGui",{Name="ScriptEliet",ResetOnSpawn=false,DisplayOrder=999999,ZIndexBehavior=Enum.ZIndexBehavior.Global},playerGui) gui.AncestryChanged:Connect(function() if not gui.Parent then gui.Parent=playerGui end end) local main=new("Frame",{Size=UDim2.fromOffset(BASE_W,0),AutomaticSize=Enum.AutomaticSize.Y,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),BackgroundColor3=BG,BorderSizePixel=0,Visible=true},gui) corner(main,14) stroke(main,PURPLE,2.5) new("UIGradient",{Rotation=90,Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(30,10,60)),ColorSequenceKeypoint.new(0.5,Color3.fromRGB(8,5,16)),ColorSequenceKeypoint.new(1,Color3.fromRGB(35,10,70))})},main) new("UIPadding",{PaddingBottom=UDim.new(0,12),PaddingLeft=UDim.new(0,12),PaddingRight=UDim.new(0,12),PaddingTop=UDim.new(0,8)},main) new("UIListLayout",{Padding=UDim.new(0,8),SortOrder=Enum.SortOrder.LayoutOrder},main) local uiScale=new("UIScale",{Scale=1},main) local function rescale() local vp=camera.ViewportSize local s=math.min(vp.X*0.92/BASE_W,vp.Y*0.92/BASE_H) uiScale.Scale=math.clamp(s,0.4,1.25) end rescale() camera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale) local header=new("Frame",{Size=UDim2.new(1,0,0,70),BackgroundTransparency=1,LayoutOrder=1},main) if hasImage(LOGO_IMAGE) then new("ImageLabel",{Image=LOGO_IMAGE,BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit,Size=UDim2.fromOffset(64,64),Position=UDim2.fromOffset(0,3)},header) else icon(header,"crown",18,PURPLE_LIGHT,{Position=UDim2.fromOffset(20,0)}) new("TextLabel",{Text="M",Font=Enum.Font.GothamBlack,TextSize=52,TextColor3=PURPLE,Size=UDim2.fromOffset(60,50),Position=UDim2.fromOffset(0,14),BackgroundTransparency=1},header) end new("TextLabel",{Text='ScriptEliet<font color="#8C28FF">Dev</font>',RichText=true,Font=Enum.Font.GothamBlack,TextSize=26,TextColor3=WHITE,TextXAlignment=Enum.TextXAlignment.Left,Size=UDim2.fromOffset(180,30),Position=UDim2.fromOffset(70,12),BackgroundTransparency=1},header) new("TextLabel",{Text="B Y . X e R o 2",Font=Enum.Font.GothamMedium,TextSize=9,TextColor3=WHITE,TextXAlignment=Enum.TextXAlignment.Left,Size=UDim2.fromOffset(200,14),Position=UDim2.fromOffset(72,44),BackgroundTransparency=1},header) local function headerBtn(iconName,x) local b=new("TextButton",{Text="",Size=UDim2.fromOffset(30,30),Position=UDim2.new(1,x,0,4),BackgroundColor3=Color3.fromRGB(10,6,20),AutoButtonColor=true},header) corner(b,6) stroke(b,PURPLE,1.5) icon(b,iconName,18,WHITE,{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5)}) return b end local minBtn=headerBtn("minus",-70) local closeBtn=headerBtn("x",-34) do local dragging,startPos,startInput header.InputBegan:Connect(function(i) if isPointer(i) then dragging,startPos,startInput=true,main.Position,i.Position end end) UIS.InputChanged:Connect(function(i) if dragging and isMove(i) then local d=i.Position-startInput main.Position=UDim2.new(startPos.X.Scale,startPos.X.Offset+d.X,startPos.Y.Scale,startPos.Y.Offset+d.Y) end end) UIS.InputEnded:Connect(function(i) if isPointer(i) then dragging=false end end) end local content=new("Frame",{Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,LayoutOrder=2},main) new("UIListLayout",{Padding=UDim.new(0,8),SortOrder=Enum.SortOrder.LayoutOrder},content) minBtn.MouseButton1Click:Connect(function() content.Visible=not content.Visible end) local function makeSection(title,iconName,order,startOpen) local section=new("Frame",{Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,LayoutOrder=order},content) new("UIListLayout",{Padding=UDim.new(0,4),SortOrder=Enum.SortOrder.LayoutOrder},section) local head=new("TextButton",{Text="",Size=UDim2.new(1,0,0,44),BackgroundColor3=Color3.fromRGB(30,10,70),AutoButtonColor=false,LayoutOrder=1},section) corner(head,8) stroke(head,PURPLE,1.5) new("UIGradient",{Color=ColorSequence.new(Color3.fromRGB(20,8,45),Color3.fromRGB(90,25,190))},head) icon(head,iconName,26,WHITE,{AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,12,0.5,0)}) new("TextLabel",{Text=title,Font=Enum.Font.GothamBold,TextSize=22,TextColor3=WHITE,TextXAlignment=Enum.TextXAlignment.Left,Size=UDim2.new(1,-90,1,0),Position=UDim2.fromOffset(52,0),BackgroundTransparency=1},head) local arrow=icon(head,"chevron-up",24,WHITE,{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.new(1,-24,0.5,0)}) local body=new("Frame",{Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundColor3=Color3.fromRGB(8,5,14),LayoutOrder=2},section) corner(body,8) stroke(body,Color3.fromRGB(70,25,140),1) new("UIPadding",{PaddingTop=UDim.new(0,5),PaddingBottom=UDim.new(0,5),PaddingLeft=UDim.new(0,5),PaddingRight=UDim.new(0,5)},body) new("UIListLayout",{Padding=UDim.new(0,5),SortOrder=Enum.SortOrder.LayoutOrder},body) body.Visible=startOpen==true arrow.Rotation=body.Visible and 0 or 180 head.MouseButton1Click:Connect(function() body.Visible=not body.Visible arrow.Rotation=body.Visible and 0 or 180 end) return body end local function makeRow(parent,iconName,text,order,labelWidth) local row=new("Frame",{Size=UDim2.new(1,0,0,38),BackgroundColor3=ROW,LayoutOrder=order},parent) corner(row,6) icon(row,iconName,22,PURPLE_LIGHT,{AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,10,0.5,0)}) new("TextLabel",{Text=text,Font=Enum.Font.GothamMedium,TextSize=15,TextColor3=WHITE,TextXAlignment=Enum.TextXAlignment.Left,Size=UDim2.fromOffset(labelWidth or 130,38),Position=UDim2.fromOffset(42,0),BackgroundTransparency=1},row) return row end local function makeToggle(parent,iconName,text,default,order,onChange) local row=makeRow(parent,iconName,text,order) local offColor=Color3.fromRGB(35,33,42) local offStroke=Color3.fromRGB(80,78,90) local sw=new("TextButton",{Name="Toggle_"..text:gsub("%s+",""),Text="",Size=UDim2.fromOffset(50,26),Position=UDim2.new(1,-58,0.5,-13),AutoButtonColor=false,Active=true,Selectable=true,BackgroundColor3=default and PURPLE or offColor},row) corner(sw,13) local st=stroke(sw,default and PURPLE_LIGHT or offStroke,1.5) local knob=new("Frame",{Size=UDim2.fromOffset(20,20),BackgroundColor3=WHITE,Position=default and UDim2.new(1,-23,0.5,-10) or UDim2.new(0,3,0.5,-10)},sw) corner(knob,10) local state=default==true local busy=false local function applyState(nextState,notify) state=nextState==true local info=TweenInfo.new(0.15,Enum.EasingStyle.Quad) TweenService:Create(sw,info,{BackgroundColor3=state and PURPLE or offColor}):Play() TweenService:Create(knob,info,{Position=state and UDim2.new(1,-23,0.5,-10) or UDim2.new(0,3,0.5,-10)}):Play() st.Color=state and PURPLE_LIGHT or offStroke if notify and onChange then local ok,err=pcall(onChange,state) if not ok then warn("[ScriptEliet] Toggle '"..text.."' callback error: "..tostring(err)) end end end sw.Activated:Connect(function() if busy then return end busy=true applyState(not state,true) task.defer(function() busy=false end) end) if onChange then local ok,err=pcall(onChange,state) if not ok then warn("[ScriptEliet] Toggle '"..text.."' initial callback error: "..tostring(err)) end end return sw,function(value) applyState(value,true) end end local function makeSlider(parent,iconName,text,min,max,default,decimals,order,onValueChanged) local row=makeRow(parent,iconName,text,order,80) local track=new("Frame",{Size=UDim2.new(1,-205,0,8),Position=UDim2.new(0,125,0.5,-4),BackgroundColor3=Color3.fromRGB(40,38,50)},row) corner(track,4) local fill=new("Frame",{Size=UDim2.fromScale(0,1),BackgroundColor3=PURPLE},track) corner(fill,4) new("UIGradient",{Color=ColorSequence.new(PURPLE,PURPLE_LIGHT)},fill) local knob=new("Frame",{Size=UDim2.fromOffset(16,16),BackgroundColor3=WHITE,ZIndex=3},track) corner(knob,8) stroke(knob,PURPLE,2) local hit=new("TextButton",{Text="",BackgroundTransparency=1,Size=UDim2.new(1,16,0,30),Position=UDim2.new(0,-8,0.5,-15),ZIndex=4},track) local valLabel=new("TextLabel",{Font=Enum.Font.GothamMedium,TextSize=16,TextColor3=WHITE,TextXAlignment=Enum.TextXAlignment.Right,Size=UDim2.fromOffset(50,38),Position=UDim2.new(1,-56,0,0),BackgroundTransparency=1,Text=""},row) local function setAlpha(a) a=math.clamp(a,0,1) fill.Size=UDim2.fromScale(a,1) knob.Position=UDim2.new(a,-8,0.5,-8) local v=min+a*(max-min) if decimals==0 then v=math.floor(v+0.5) end valLabel.Text=decimals==0 and string.format("%d",v) or string.format("%."..decimals.."f",v) if onValueChanged then onValueChanged(v) end end setAlpha((default-min)/(max-min)) local dragging=false local function fromInput(i) setAlpha((i.Position.X-track.AbsolutePosition.X)/track.AbsoluteSize.X) end hit.InputBegan:Connect(function(i) if isPointer(i) then dragging=true fromInput(i) end end) UIS.InputChanged:Connect(function(i) if dragging and isMove(i) then fromInput(i) end end) UIS.InputEnded:Connect(function(i) if isPointer(i) then dragging=false end end) end local function makeDropdown(parent,iconName,text,options,default,order,onChanged) local row=makeRow(parent,iconName,text,order,100) local btn=new("TextButton",{Text=default,Font=Enum.Font.GothamMedium,TextSize=15,TextColor3=PURPLE_LIGHT,TextXAlignment=Enum.TextXAlignment.Left,AutoButtonColor=false,Size=UDim2.fromOffset(120,28),Position=UDim2.new(1,-128,0.5,-14),BackgroundColor3=Color3.fromRGB(14,8,28)},row) corner(btn,6) stroke(btn,PURPLE,1.2) new("UIPadding",{PaddingLeft=UDim.new(0,10)},btn) icon(btn,"chevron-down",16,PURPLE_LIGHT,{AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(1,-24,0.5,0)}) local list=new("Frame",{Visible=false,ZIndex=20,Size=UDim2.fromOffset(120,#options*28),Position=UDim2.new(0,0,1,2),BackgroundColor3=Color3.fromRGB(14,8,28)},btn) corner(list,6) stroke(list,PURPLE,1.2) new("UIListLayout",{},list) for _,opt in ipairs(options) do local o=new("TextButton",{Text=opt,Font=Enum.Font.GothamMedium,TextSize=14,TextColor3=WHITE,ZIndex=21,Size=UDim2.new(1,0,0,28),BackgroundTransparency=1},list) o.MouseButton1Click:Connect(function() btn.Text=opt list.Visible=false if onChanged then onChanged(opt) end end) end btn.MouseButton1Click:Connect(function() list.Visible=not list.Visible end) end local ESPState={Enabled=false,Box=false,Health=false,Name=false,Distance=false,Highlight=false} local ESPSettings={BoxColor=Color3.fromRGB(255,70,70),AllyColor=Color3.fromRGB(80,255,120),BoxThickness=2,CornerLength=0.25,CharacterHeight=5.4,CharacterWidth=3,CardWidth=150,CardHeight=40,CardGap=0.4,MaxDistance=100,DistanceMultiplier=0.28,HideForceField=true} local ESPRangeMeters=100 local AimRangeMeters=100 local DistanceMultiplier=ESPSettings.DistanceMultiplier local espMaxStuds=ESPRangeMeters/DistanceMultiplier local aimMaxStuds=AimRangeMeters/DistanceMultiplier local espBoxes,espPending={},{} local espContainer=nil local function updateESPMaxStuds() espMaxStuds=ESPRangeMeters/DistanceMultiplier for _,data in pairs(espBoxes) do if data.boxGui then data.boxGui.MaxDistance=espMaxStuds end if data.cardGui then data.cardGui.MaxDistance=espMaxStuds end if data.distGui then data.distGui.MaxDistance=espMaxStuds end end end local function updateAimMaxStuds() aimMaxStuds=AimRangeMeters/DistanceMultiplier end workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function() camera=workspace.CurrentCamera end) local espOld=playerGui:FindFirstChild("BoxESP") if espOld then espOld:Destroy() end espContainer=new("ScreenGui",{Name="BoxESP",ResetOnSpawn=false,IgnoreGuiInset=true,DisplayOrder=5},playerGui) local function ucorner(p,r) return new("UICorner",{CornerRadius=r},p) end local function newBillboard(root,props) local base={Adornee=root,AlwaysOnTop=true,LightInfluence=0,ResetOnSpawn=false,MaxDistance=espMaxStuds} for k,v in pairs(props) do base[k]=v end return new("BillboardGui",base,espContainer) end local ESPBox={} function ESPBox.create(root) local S=ESPSettings local gui=newBillboard(root,{Size=UDim2.fromScale(S.CharacterWidth,S.CharacterHeight)}) local frame=new("Frame",{BackgroundTransparency=1,Size=UDim2.fromScale(1,1)},gui) local frames={} local t,c=S.BoxThickness,S.CornerLength local horiz=UDim2.new(c,0,0,t) local vert=UDim2.new(0,t,c*0.55,0) for _,a in ipairs({{0,0},{1,0},{0,1},{1,1}}) do for _,size in ipairs({horiz,vert}) do frames[#frames+1]=new("Frame",{AnchorPoint=Vector2.new(a[1],a[2]),Position=UDim2.fromScale(a[1],a[2]),Size=size,BackgroundColor3=S.BoxColor,BorderSizePixel=0},frame) end end return gui,frames end local ESPProfile={} function ESPProfile.create(root,plr) local S=ESPSettings local gui=newBillboard(root,{Size=UDim2.fromOffset(S.CardWidth,S.CardHeight),StudsOffsetWorldSpace=Vector3.new(0,S.CharacterHeight/2+S.CardGap,0),SizeOffset=Vector2.new(0,0.5)}) local card=new("Frame",{Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.fromRGB(18,18,22),BackgroundTransparency=0.25,BorderSizePixel=0},gui) ucorner(card,UDim.new(0,8)) new("UIStroke",{Color=WHITE,Transparency=0.8,Thickness=1},card) local avatar=new("ImageLabel",{Position=UDim2.fromOffset(5,5),Size=UDim2.fromOffset(30,30),BackgroundColor3=Color3.fromRGB(45,45,52),BorderSizePixel=0},card) ucorner(avatar,UDim.new(1,0)) local avatarStroke=new("UIStroke",{Color=S.BoxColor,Thickness=1.5},avatar) task.spawn(function() local ok,img=pcall(Players.GetUserThumbnailAsync,Players,plr.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size48x48) if ok then avatar.Image=img end end) local nameLabel=new("TextLabel",{Position=UDim2.fromOffset(42,4),Size=UDim2.new(1,-78,0,16),BackgroundTransparency=1,Text=plr.DisplayName,TextColor3=WHITE,Font=Enum.Font.GothamBold,TextSize=13,TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd},card) return gui,card,{avatar=avatar,nameLabel=nameLabel,avatarStroke=avatarStroke} end function ESPProfile.setVisible(refs,v) refs.avatar.Visible=v refs.nameLabel.Visible=v end local ESPHealth={} function ESPHealth.create(card) local label=new("TextLabel",{AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-8,0,4),Size=UDim2.fromOffset(34,16),BackgroundTransparency=1,Text="100",TextColor3=Color3.fromRGB(200,200,205),Font=Enum.Font.GothamMedium,TextSize=12,TextXAlignment=Enum.TextXAlignment.Right},card) local back=new("Frame",{Position=UDim2.fromOffset(42,25),Size=UDim2.new(1,-50,0,7),BackgroundColor3=Color3.fromRGB(50,50,58),BorderSizePixel=0},card) ucorner(back,UDim.new(1,0)) local fill=new("Frame",{Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.fromRGB(80,255,120),BorderSizePixel=0},back) ucorner(fill,UDim.new(1,0)) return {label=label,back=back,fill=fill} end function ESPHealth.setVisible(refs,v) refs.label.Visible=v refs.back.Visible=v end function ESPHealth.update(refs,hum) local pct=math.clamp(hum.Health/math.max(hum.MaxHealth,1),0,1) refs.fill.Size=UDim2.fromScale(pct,1) refs.fill.BackgroundColor3=Color3.fromRGB(255,70,70):Lerp(Color3.fromRGB(80,255,120),pct) refs.label.Text=tostring(math.ceil(hum.Health)) end local ESPDistance={} function ESPDistance.create(root) local gui=newBillboard(root,{Size=UDim2.fromOffset(80,16),StudsOffsetWorldSpace=Vector3.new(0,-ESPSettings.CharacterHeight/2-0.2,0),SizeOffset=Vector2.new(0,-0.5)}) local label=new("TextLabel",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Text="0 m",TextColor3=WHITE,TextStrokeTransparency=0.3,Font=Enum.Font.GothamMedium,TextSize=13},gui) return gui,label end function ESPDistance.update(label,root) local d=(camera.CFrame.Position-root.Position).Magnitude*ESPSettings.DistanceMultiplier label.Text=string.format("%d m",math.floor(d+0.5)) end local function sameTeam(plr) if plr==player then return true end local myTeam,theirTeam=player.Team,plr.Team if myTeam and theirTeam then return myTeam==theirTeam end if player.Neutral or plr.Neutral then return false end return player.TeamColor==plr.TeamColor end local function espIsTarget(plr) if plr==player then return false end if ESPSettings.HideForceField then local c=plr.Character if c and c:FindFirstChildOfClass("ForceField") then return false end end return true end local function espRemove(character) espPending[character]=nil local data=espBoxes[character] if data then data.boxGui:Destroy() data.cardGui:Destroy() data.distGui:Destroy() if data.highlight then data.highlight:Destroy() end espBoxes[character]=nil end end local function espAdd(character,plr) if espBoxes[character] or espPending[character] then return end espPending[character]=true local humanoid=character:WaitForChild("Humanoid",5) local root=character:WaitForChild("HumanoidRootPart",5) if not humanoid or not root then espPending[character]=nil return end humanoid.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None local boxGui,boxFrames=ESPBox.create(root) local cardGui,card,profileRefs=ESPProfile.create(root,plr) local healthRefs=ESPHealth.create(card) local distGui,distLabel=ESPDistance.create(root) local highlight=Instance.new("Highlight") highlight.Name="ScriptEliteESPHighlight" highlight.Adornee=character highlight.Enabled=false highlight.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop highlight.FillColor=ESPSettings.BoxColor highlight.FillTransparency=0.78 highlight.OutlineColor=ESPSettings.BoxColor highlight.OutlineTransparency=0 highlight.Parent=character espBoxes[character]={player=plr,humanoid=humanoid,root=root,boxGui=boxGui,boxFrames=boxFrames,cardGui=cardGui,distGui=distGui,profileRefs=profileRefs,healthRefs=healthRefs,distLabel=distLabel,highlight=highlight} espPending[character]=nil end local function espSetup(plr) if plr==player then return end local function onCharacter(character) espAdd(character,plr) local hum=character:WaitForChild("Humanoid",5) if hum then hum.Died:Connect(function() espRemove(character) end) end end if plr.Character then task.spawn(onCharacter,plr.Character) end plr.CharacterAdded:Connect(onCharacter) plr.CharacterRemoving:Connect(espRemove) plr.AncestryChanged:Connect(function() if not plr:IsDescendantOf(Players) and plr.Character then espRemove(plr.Character) end end) end local function espUpdate(character,data) if not character.Parent or not data.root.Parent then espRemove(character) return end local show=ESPState.Enabled and espIsTarget(data.player) data.boxGui.Enabled=show and ESPState.Box data.cardGui.Enabled=show and (ESPState.Name or ESPState.Health) data.distGui.Enabled=show and ESPState.Distance local inESPRange=(camera.CFrame.Position-data.root.Position).Magnitude<=espMaxStuds if data.highlight then data.highlight.Enabled=show and inESPRange and ESPState.Highlight end if not show then return end local ally=sameTeam(data.player) local col=ally and ESPSettings.AllyColor or ESPSettings.BoxColor if data.ally~=ally then data.ally=ally for _,f in ipairs(data.boxFrames) do f.BackgroundColor3=col end data.profileRefs.avatarStroke.Color=col end if data.highlight then data.highlight.FillColor=col data.highlight.OutlineColor=col end ESPProfile.setVisible(data.profileRefs,ESPState.Name) ESPHealth.setVisible(data.healthRefs,ESPState.Health) if ESPState.Health then ESPHealth.update(data.healthRefs,data.humanoid) end if ESPState.Distance then ESPDistance.update(data.distLabel,data.root) end end for _,p in ipairs(Players:GetPlayers()) do espSetup(p) end Players.PlayerAdded:Connect(espSetup) RunService.RenderStepped:Connect(function() for character,data in pairs(espBoxes) do espUpdate(character,data) end end) espContainer.AncestryChanged:Connect(function() if not espContainer.Parent then espContainer.Parent=playerGui end end) task.spawn(function() while true do task.wait(2) for _,p in ipairs(Players:GetPlayers()) do local c=p.Character if p~=player and c and c.Parent and not espBoxes[c] and not espPending[c] then local hum=c:FindFirstChildOfClass("Humanoid") if hum and hum.Health>0 then espAdd(c,p) end end end end end) local fovGui=new("ScreenGui",{Name="FOVIndicator",ResetOnSpawn=false,IgnoreGuiInset=true,DisplayOrder=4},playerGui) local fovCircle=new("Frame",{Name="FOVCircle",AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(0,0),BackgroundTransparency=1,Visible=false},fovGui) new("UICorner",{CornerRadius=UDim.new(1,0)},fovCircle) stroke(fovCircle,PURPLE_LIGHT,1.5).Transparency=0.15 local currentFOV=150 local fovEnabled=false local function updateFOVCircle(value) if value~=nil then currentFOV=math.clamp(value,0,360) end local view=camera and camera.ViewportSize or Vector2.new(800,600) local diameter=math.floor(math.min(view.X,view.Y)*(currentFOV/360)) fovCircle.Size=UDim2.fromOffset(diameter,diameter) fovCircle.Visible=fovEnabled and currentFOV>0 end local function setFOVEnabled(enabled) fovEnabled=enabled==true updateFOVCircle(currentFOV) end updateFOVCircle(currentFOV) if camera then camera:GetPropertyChangedSignal("ViewportSize"):Connect(function() updateFOVCircle(currentFOV) end) end workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function() camera=workspace.CurrentCamera if camera then updateFOVCircle(currentFOV) camera:GetPropertyChangedSignal("ViewportSize"):Connect(function() updateFOVCircle(currentFOV) end) end end) local aim=makeSection("Aimbot","crosshair",1) local aimEnabled=false local aimPartName="Head" local aimWallCheck=false local aimTarget=nil makeToggle(aim,"crosshair","Enable Aimbot",false,1,function(enabled) aimEnabled=enabled setFOVEnabled(enabled) if not enabled then aimTarget=nil end end) makeDropdown(aim,"user-round","Aim Part",{"Head","Torso","Arms","Legs"},"Head",2,function(value) aimPartName=value end) makeSlider(aim,"crosshair","FOV",0,360,150,0,3,updateFOVCircle) makeToggle(aim,"eye","Wall Check",false,4,function(enabled) aimWallCheck=enabled==true end) makeSlider(aim,"map-pin","Aim Range",10,500,AimRangeMeters,0,5,function(value) AimRangeMeters=value updateAimMaxStuds() end) local function getAimPart(character) if not character then return nil end local partNames={Head={"Head"},Torso={"UpperTorso","Torso","HumanoidRootPart"},Arms={"RightHand","LeftHand","Right Arm","Left Arm"},Legs={"RightFoot","LeftFoot","Right Leg","Left Leg"}} for _,name in ipairs(partNames[aimPartName] or {"Head"}) do local part=character:FindFirstChild(name) if part and part:IsA("BasePart") then return part end end return character:FindFirstChild("HumanoidRootPart") end local function isValidAimTarget(targetPlayer) if not targetPlayer or targetPlayer==player then return false end local character=targetPlayer.Character if not character then return false end local humanoid=character:FindFirstChildOfClass("Humanoid") return humanoid~=nil and humanoid.Health>0 and getAimPart(character)~=nil end local function hasClearLineOfSight(targetPlayer,targetPart) if not aimWallCheck then return true end if not targetPlayer or not targetPlayer.Character or not targetPart then return false end local origin=camera.CFrame.Position local direction=targetPart.Position-origin local params=RaycastParams.new() params.FilterType=Enum.RaycastFilterType.Exclude params.FilterDescendantsInstances={player.Character} params.IgnoreWater=true local result=workspace:Raycast(origin,direction,params) return result~=nil and result.Instance:IsDescendantOf(targetPlayer.Character) end RunService:BindToRenderStep("ScriptElite_FOV_AimAssist",Enum.RenderPriority.Camera.Value+1,function(dt) if not aimEnabled or not camera or currentFOV<=0 then aimTarget=nil return end local viewport=camera.ViewportSize local center=Vector2.new(viewport.X*0.5,viewport.Y*0.5) local radius=math.min(viewport.X,viewport.Y)*(currentFOV/720) local bestDistance=radius local bestPart=nil for _,targetPlayer in ipairs(Players:GetPlayers()) do if isValidAimTarget(targetPlayer) then local part=getAimPart(targetPlayer.Character) local worldDistance=(camera.CFrame.Position-part.Position).Magnitude local withinAimRange=worldDistance<=aimMaxStuds local screenPoint,onScreen=camera:WorldToViewportPoint(part.Position) if withinAimRange and onScreen and screenPoint.Z>0 and hasClearLineOfSight(targetPlayer,part) then local distance=(Vector2.new(screenPoint.X,screenPoint.Y)-center).Magnitude if distance<=bestDistance then bestDistance=distance bestPart=part end end end end aimTarget=bestPart if aimTarget and aimTarget.Parent then camera.CFrame=CFrame.lookAt(camera.CFrame.Position,aimTarget.Position) end end) local esp=makeSection("ESP","eye",2) makeToggle(esp,"eye","Enable ESP",ESPState.Enabled,1,function(v) ESPState.Enabled=v end) makeToggle(esp,"square","Box",ESPState.Box,2,function(v) ESPState.Box=v end) makeToggle(esp,"plus","Health Bar",ESPState.Health,3,function(v) ESPState.Health=v end) makeToggle(esp,"user","Name",ESPState.Name,4,function(v) ESPState.Name=v end) makeToggle(esp,"map-pin","Distance",ESPState.Distance,5,function(v) ESPState.Distance=v end) makeToggle(esp,"highlighter","Highlight",ESPState.Highlight,6,function(v) ESPState.Highlight=v end) makeSlider(esp,"map-pin","ESP Range",10,500,ESPRangeMeters,0,7,function(value) ESPRangeMeters=value updateESPMaxStuds() end) local toggleBtn local function setToggleImage(imageId) toggleBtn.Image=imageId end local function toggleMenu() main.Visible=not main.Visible setToggleImage(main.Visible and TOGGLE_IMAGE_OPEN or TOGGLE_IMAGE_CLOSED) end toggleBtn=new("ImageButton",{Name="ToggleButton",BackgroundTransparency=1,BorderSizePixel=0,AutoButtonColor=false,Image=main.Visible and TOGGLE_IMAGE_OPEN or TOGGLE_IMAGE_CLOSED,ImageTransparency=0,ScaleType=Enum.ScaleType.Fit,Size=UDim2.fromOffset(TOGGLE_SIZE,TOGGLE_SIZE),AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,12,0.5,0),ZIndex=50},gui) setToggleImage(main.Visible and TOGGLE_IMAGE_OPEN or TOGGLE_IMAGE_CLOSED) do local pressing,moved,startPos,startInput=false,false,nil,nil toggleBtn.InputBegan:Connect(function(i) if isPointer(i) then pressing,moved,startPos,startInput=true,false,toggleBtn.Position,i.Position end end) UIS.InputChanged:Connect(function(i) if pressing and isMove(i) then local d=i.Position-startInput if d.Magnitude>8 then moved=true end if moved then toggleBtn.Position=UDim2.new(startPos.X.Scale,startPos.X.Offset+d.X,startPos.Y.Scale,startPos.Y.Offset+d.Y) end end end) UIS.InputEnded:Connect(function(i) if pressing and isPointer(i) then pressing=false if not moved then toggleMenu() end end end) end closeBtn.MouseButton1Click:Connect(function() main.Visible=false setToggleImage(TOGGLE_IMAGE_CLOSED) end) UIS.InputBegan:Connect(function(i,processed) if not processed and i.KeyCode==TOGGLE_KEY then toggleMenu() end end)
+local LOGO_IMAGE   = "rbxassetid://111361940173275"
+local TOGGLE_IMAGE_OPEN = "rbxassetid://131987973097888"
+local TOGGLE_IMAGE_CLOSED = "rbxassetid://134750168092679"
+local TOGGLE_SIZE  = 72
+local TOGGLE_KEY   = Enum.KeyCode.RightShift
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+local camera = workspace.CurrentCamera
+
+local SUBTITLE = "B Y . X e R o 2"
+local LOAD_TIME = 3
+local PURPLE = Color3.fromRGB(235, 235, 235)
+local PURPLE_LIGHT = Color3.fromRGB(255, 255, 255)
+local LOAD_W, LOAD_H = 340, 194
+
+local loadGui = Instance.new("ScreenGui")
+loadGui.Name = "LoadingScreen"
+loadGui.ResetOnSpawn = false
+loadGui.IgnoreGuiInset = true
+loadGui.DisplayOrder = 1000000
+loadGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+loadGui.Parent = playerGui
+
+local card = Instance.new("Frame")
+card.AnchorPoint = Vector2.new(0.5, 0.5)
+card.Position = UDim2.fromScale(0.5, 0.5)
+card.Size = UDim2.fromOffset(LOAD_W, LOAD_H)
+card.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+card.BorderSizePixel = 0
+card.Parent = loadGui
+Instance.new("UICorner", card).CornerRadius = UDim.new(0, 14)
+
+local cardStroke = Instance.new("UIStroke")
+cardStroke.Color = PURPLE
+cardStroke.Thickness = 2.5
+cardStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+cardStroke.Parent = card
+
+local grad = Instance.new("UIGradient")
+grad.Rotation = 90
+grad.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(45, 45, 45)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(8, 8, 8)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(40, 40, 40)),
+})
+grad.Parent = card
+
+local loadScale = Instance.new("UIScale")
+loadScale.Parent = card
+local function rescaleLoad()
+	local vp = camera.ViewportSize
+	local s = math.min(vp.X * 0.92 / LOAD_W, vp.Y * 0.92 / 650)
+	loadScale.Scale = math.clamp(s, 0.4, 1.25)
+end
+rescaleLoad()
+local loadConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(rescaleLoad)
+
+local loadBg = Instance.new("ImageLabel")
+loadBg.Size = UDim2.fromScale(1, 1)
+loadBg.BackgroundTransparency = 1
+loadBg.Image = LOGO_IMAGE
+loadBg.ScaleType = Enum.ScaleType.Crop
+loadBg.ImageTransparency = 0.75
+loadBg.ZIndex = 0
+loadBg.Parent = card
+Instance.new("UICorner", loadBg).CornerRadius = UDim.new(0, 14)
+
+local logo = Instance.new("ImageLabel")
+logo.AnchorPoint = Vector2.new(0.5, 0.5)
+logo.Position = UDim2.new(0.5, 0, 0, 41)
+logo.Size = UDim2.fromOffset(76, 76)
+logo.BackgroundTransparency = 1
+logo.Image = LOGO_IMAGE
+logo.ScaleType = Enum.ScaleType.Fit
+logo.Rotation = -6
+logo.ZIndex = 2
+logo.Parent = card
+
+TweenService:Create(logo,
+	TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+	{Rotation = 6, Position = UDim2.new(0.5, 0, 0, 47)}
+):Play()
+
+local sub = Instance.new("TextLabel")
+sub.AnchorPoint = Vector2.new(0.5, 0.5)
+sub.Position = UDim2.new(0.5, 0, 0, 95)
+sub.Size = UDim2.fromOffset(300, 16)
+sub.BackgroundTransparency = 1
+sub.Font = Enum.Font.GothamMedium
+sub.TextSize = 10
+sub.TextColor3 = PURPLE_LIGHT
+sub.Text = SUBTITLE
+sub.ZIndex = 2
+sub.Parent = card
+
+local barBack = Instance.new("Frame")
+barBack.AnchorPoint = Vector2.new(0.5, 0.5)
+barBack.Position = UDim2.new(0.5, 0, 0, 130)
+barBack.Size = UDim2.new(1, -60, 0, 8)
+barBack.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+barBack.BorderSizePixel = 0
+barBack.ZIndex = 2
+barBack.Parent = card
+Instance.new("UICorner", barBack).CornerRadius = UDim.new(1, 0)
+
+local barFill = Instance.new("Frame")
+barFill.Size = UDim2.fromScale(0, 1)
+barFill.BackgroundColor3 = PURPLE
+barFill.BorderSizePixel = 0
+barFill.Parent = barBack
+Instance.new("UICorner", barFill).CornerRadius = UDim.new(1, 0)
+
+local percent = Instance.new("TextLabel")
+percent.AnchorPoint = Vector2.new(0.5, 0.5)
+percent.Position = UDim2.new(0.5, 0, 0, 160)
+percent.Size = UDim2.fromOffset(200, 20)
+percent.BackgroundTransparency = 1
+percent.Font = Enum.Font.GothamMedium
+percent.TextSize = 14
+percent.TextColor3 = Color3.new(1, 1, 1)
+percent.Text = "0%"
+percent.ZIndex = 2
+percent.Parent = card
+
+local info = TweenInfo.new(LOAD_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+TweenService:Create(barFill, info, {Size = UDim2.fromScale(1, 1)}):Play()
+
+local start = os.clock()
+while true do
+	local t = math.clamp((os.clock() - start) / LOAD_TIME, 0, 1)
+	percent.Text = math.floor(t * 100) .. "%"
+	if t >= 1 then break end
+	task.wait()
+end
+
+local fade = TweenInfo.new(0.4)
+for _, o in ipairs(card:GetDescendants()) do
+	if o:IsA("TextLabel") then
+		TweenService:Create(o, fade, {TextTransparency = 1}):Play()
+	elseif o:IsA("ImageLabel") then
+		TweenService:Create(o, fade, {ImageTransparency = 1}):Play()
+	elseif o:IsA("Frame") then
+		TweenService:Create(o, fade, {BackgroundTransparency = 1}):Play()
+	end
+end
+TweenService:Create(card, fade, {BackgroundTransparency = 1}):Play()
+TweenService:Create(cardStroke, fade, {Transparency = 1}):Play()
+task.wait(0.4)
+loadConn:Disconnect()
+loadGui:Destroy()
+
+local player = Players.LocalPlayer
+camera = workspace.CurrentCamera
+local BG = Color3.fromRGB(12, 12, 12)
+local ROW = Color3.fromRGB(22, 22, 22)
+local WHITE = Color3.new(1, 1, 1)
+
+local BASE_W, BASE_H = 680, 450
+
+local function hasImage(id)
+	return id ~= nil and id ~= "" and id ~= "rbxassetid://0"
+end
+
+local function new(class, props, parent)
+	local o = Instance.new(class)
+	for k, v in pairs(props) do o[k] = v end
+	o.Parent = parent
+	return o
+end
+
+local function corner(p, r) return new("UICorner", {CornerRadius = UDim.new(0, r)}, p) end
+local function stroke(p, c, t) return new("UIStroke", {Color = c, Thickness = t, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}, p) end
+
+local ICONS = {
+	["crosshair"] = {16898613044, 453, 869},
+	["user-round"] = {16898613869, 967, 563},
+	["zap"] = {16898613869, 918, 906},
+	["eye"] = {16898613353, 771, 563},
+	["square"] = {16898613777, 869, 710},
+	["plus"] = {16898613699, 257, 918},
+	["user"] = {16898613869, 661, 869},
+	["map-pin"] = {16898613613, 820, 257},
+	["users"] = {16898613869, 967, 98},
+	["minus"] = {16898613613, 771, 196},
+	["x"] = {16898613869, 869, 906},
+	["chevron-up"] = {16898612819, 710, 918},
+	["chevron-down"] = {16898612819, 196, 918},
+	["crown"] = {16898613044, 404, 918},
+	["highlighter"] = {16898613869, 918, 906},
+}
+
+local function icon(parent, name, size, color, props)
+	local d = ICONS[name]
+	local img = new("ImageLabel", {
+		BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(size, size),
+		ImageColor3 = color or WHITE,
+		Image = "rbxassetid://" .. d[1],
+		ImageRectSize = Vector2.new(48, 48),
+		ImageRectOffset = Vector2.new(d[2], d[3]),
+	}, parent)
+	if props then for k, v in pairs(props) do img[k] = v end end
+	return img
+end
+
+local function isPointer(i)
+	return i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch
+end
+local function isMove(i)
+	return i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch
+end
+
+playerGui = player:WaitForChild("PlayerGui")
+for _, n in ipairs({"ScriptEliet", "SecurityDevMenu", "VersionLabel", "BoxESP", "FOVIndicator"}) do
+	local oldGui = playerGui:FindFirstChild(n)
+	if oldGui then oldGui:Destroy() end
+end
+
+local gui = new("ScreenGui", {
+	Name = "ScriptEliet",
+	ResetOnSpawn = false,
+	DisplayOrder = 999999,
+	ZIndexBehavior = Enum.ZIndexBehavior.Global,
+}, playerGui)
+
+gui.AncestryChanged:Connect(function()
+	if not gui.Parent then gui.Parent = playerGui end
+end)
+
+local main = new("Frame", {
+	Size = UDim2.fromOffset(BASE_W, 0),
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	BackgroundColor3 = BG,
+	BorderSizePixel = 0,
+	ClipsDescendants = true,
+	Visible = true,
+	ZIndex = -1,
+}, gui)
+corner(main, 14)
+stroke(main, PURPLE, 2.5)
+new("UIGradient", {
+	Rotation = 90,
+	Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(42, 42, 42)),
+		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(10, 10, 10)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(38, 38, 38)),
+	}),
+}, main)
+
+if hasImage(LOGO_IMAGE) then
+	local bg = new("ImageLabel", {
+		Name = "BackgroundLogo",
+		Image = LOGO_IMAGE,
+		BackgroundTransparency = 1,
+		ScaleType = Enum.ScaleType.Crop,
+		ImageTransparency = 0.5,
+		Size = UDim2.fromScale(1, 1),
+		ZIndex = 0,
+	}, main)
+	corner(bg, 14)
+end
+
+local panel = new("Frame", {
+	Name = "Panel",
+	Size = UDim2.new(1, 0, 0, 0),
+	AutomaticSize = Enum.AutomaticSize.Y,
+	BackgroundTransparency = 1,
+	ZIndex = 2,
+}, main)
+new("UIPadding", {PaddingBottom = UDim.new(0, 12), PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12), PaddingTop = UDim.new(0, 8)}, panel)
+new("UIListLayout", {Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder}, panel)
+
+local uiScale = new("UIScale", {Scale = 1}, main)
+local function rescale()
+	local vp = camera.ViewportSize
+	local s = math.min(vp.X * 0.92 / BASE_W, vp.Y * 0.92 / BASE_H)
+	uiScale.Scale = math.clamp(s, 0.4, 1.25)
+end
+rescale()
+camera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
+
+local function syncSize()
+	main.Size = UDim2.fromOffset(BASE_W, panel.AbsoluteSize.Y / uiScale.Scale)
+end
+panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(syncSize)
+syncSize()
+
+local header = new("Frame", {Size = UDim2.new(1, 0, 0, 70), BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 2}, panel)
+
+if hasImage(LOGO_IMAGE) then
+	new("ImageLabel", {
+		Image = LOGO_IMAGE, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit,
+		Size = UDim2.fromOffset(64, 64), Position = UDim2.fromOffset(0, 3), ZIndex = 2,
+	}, header)
+else
+	icon(header, "crown", 18, PURPLE_LIGHT, {Position = UDim2.fromOffset(20, 0), ZIndex = 2})
+	new("TextLabel", {
+		Text = "M", Font = Enum.Font.GothamBlack, TextSize = 52, TextColor3 = PURPLE,
+		Size = UDim2.fromOffset(60, 50), Position = UDim2.fromOffset(0, 14), BackgroundTransparency = 1, ZIndex = 2,
+	}, header)
+end
+
+new("TextLabel", {
+	Text = 'ScriptEliet<font color="#FFFFFF">Dev</font>', RichText = true,
+	Font = Enum.Font.GothamBlack, TextSize = 26, TextColor3 = WHITE, TextXAlignment = Enum.TextXAlignment.Left,
+	Size = UDim2.fromOffset(180, 30), Position = UDim2.fromOffset(70, 12), BackgroundTransparency = 1, ZIndex = 2,
+}, header)
+new("TextLabel", {
+	Text = SUBTITLE, Font = Enum.Font.GothamMedium, TextSize = 9,
+	TextColor3 = Color3.fromRGB(190, 190, 190), TextXAlignment = Enum.TextXAlignment.Left,
+	Size = UDim2.fromOffset(200, 14), Position = UDim2.fromOffset(72, 44), BackgroundTransparency = 1, ZIndex = 2,
+}, header)
+
+local function headerBtn(iconName, x)
+	local b = new("TextButton", {
+		Text = "",
+		Size = UDim2.fromOffset(30, 30), Position = UDim2.new(1, x, 0, 4),
+		BackgroundColor3 = Color3.fromRGB(10, 10, 10), AutoButtonColor = true, ZIndex = 3,
+	}, header)
+	corner(b, 6); stroke(b, PURPLE, 1.5)
+	icon(b, iconName, 18, WHITE, {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3})
+	return b
+end
+local minBtn = headerBtn("minus", -70)
+local closeBtn = headerBtn("x", -34)
+
+do
+	local dragging, startPos, startInput
+	header.InputBegan:Connect(function(i)
+		if isPointer(i) then dragging, startPos, startInput = true, main.Position, i.Position end
+	end)
+	UIS.InputChanged:Connect(function(i)
+		if dragging and isMove(i) then
+			local d = i.Position - startInput
+			main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+		end
+	end)
+	UIS.InputEnded:Connect(function(i)
+		if isPointer(i) then dragging = false end
+	end)
+end
+
+local content = new("Frame", {
+	Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+	BackgroundTransparency = 1, LayoutOrder = 2, ZIndex = 2,
+}, panel)
+new("UIListLayout", {Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder}, content)
+
+minBtn.MouseButton1Click:Connect(function() content.Visible = not content.Visible end)
+
+local COL_GAP = 8
+local columns = new("Frame", {
+	Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+	BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 2,
+}, content)
+new("UIListLayout", {
+	FillDirection = Enum.FillDirection.Horizontal,
+	Padding = UDim.new(0, COL_GAP),
+	SortOrder = Enum.SortOrder.LayoutOrder,
+}, columns)
+
+local sections = {}
+local function relayoutColumns()
+	local n = #sections
+	for _, sec in ipairs(sections) do
+		sec.Size = UDim2.new(1 / n, -COL_GAP * (n - 1) / n, 0, 0)
+	end
+end
+
+local function makeSection(title, iconName, order, startOpen)
+	local section = new("Frame", {
+		Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1, LayoutOrder = order, ZIndex = 2,
+	}, columns)
+	new("UIListLayout", {Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder}, section)
+	table.insert(sections, section)
+	relayoutColumns()
+
+	local head = new("TextButton", {
+		Text = "", Size = UDim2.new(1, 0, 0, 44), BackgroundColor3 = Color3.fromRGB(30, 30, 30),
+		AutoButtonColor = false, LayoutOrder = 1, ZIndex = 3,
+	}, section)
+	corner(head, 8); stroke(head, PURPLE, 1.5)
+	new("UIGradient", {Color = ColorSequence.new(Color3.fromRGB(45, 45, 45), Color3.fromRGB(15, 15, 15))}, head)
+	icon(head, iconName, 26, WHITE, {AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), ZIndex = 3})
+	new("TextLabel", {Text = title, Font = Enum.Font.GothamBold, TextSize = 20, TextColor3 = WHITE,
+		TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+		Size = UDim2.new(1, -90, 1, 0), Position = UDim2.fromOffset(52, 0), BackgroundTransparency = 1, ZIndex = 3}, head)
+	local arrow = icon(head, "chevron-up", 24, WHITE, {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -24, 0.5, 0), ZIndex = 3})
+
+	local body = new("Frame", {
+		Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundColor3 = Color3.fromRGB(8, 8, 8), LayoutOrder = 2, ZIndex = 2,
+	}, section)
+	corner(body, 8); stroke(body, Color3.fromRGB(70, 70, 70), 1)
+	new("UIPadding", {PaddingTop = UDim.new(0, 5), PaddingBottom = UDim.new(0, 5), PaddingLeft = UDim.new(0, 5), PaddingRight = UDim.new(0, 5)}, body)
+	new("UIListLayout", {Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder}, body)
+
+	body.Visible = startOpen ~= false
+	arrow.Rotation = body.Visible and 0 or 180
+
+	head.MouseButton1Click:Connect(function()
+		body.Visible = not body.Visible
+		arrow.Rotation = body.Visible and 0 or 180
+	end)
+	return body
+end
+
+local function makeRow(parent, iconName, text, order, labelWidth)
+	local row = new("Frame", {Size = UDim2.new(1, 0, 0, 38), BackgroundColor3 = ROW, LayoutOrder = order, ZIndex = 3}, parent)
+	corner(row, 6)
+	icon(row, iconName, 22, PURPLE_LIGHT, {AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 10, 0.5, 0), ZIndex = 3})
+	new("TextLabel", {Text = text, Font = Enum.Font.GothamMedium, TextSize = 15, TextColor3 = WHITE,
+		TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(labelWidth or 130, 38),
+		Position = UDim2.fromOffset(42, 0), BackgroundTransparency = 1, ZIndex = 3}, row)
+	return row
+end
+
+local function makeToggle(parent, iconName, text, default, order, onChange)
+	local row = makeRow(parent, iconName, text, order)
+	local offColor = Color3.fromRGB(35, 35, 35)
+	local offStroke = Color3.fromRGB(90, 90, 90)
+	local sw = new("TextButton", {
+		Name = "Toggle_" .. (text:gsub("%s+", "")),
+		Text = "",
+		Size = UDim2.fromOffset(50, 26),
+		Position = UDim2.new(1, -58, 0.5, -13),
+		AutoButtonColor = false,
+		Active = true,
+		Selectable = true,
+		BackgroundColor3 = default and PURPLE or offColor,
+		ZIndex = 4,
+	}, row)
+	corner(sw, 13)
+	local st = stroke(sw, default and PURPLE_LIGHT or offStroke, 1.5)
+	local knob = new("Frame", {
+		Size = UDim2.fromOffset(20, 20),
+		BackgroundColor3 = Color3.fromRGB(10, 10, 10),
+		Position = default and UDim2.new(1, -23, 0.5, -10) or UDim2.new(0, 3, 0.5, -10),
+		ZIndex = 5,
+	}, sw)
+	corner(knob, 10)
+
+	local state = default == true
+	local busy = false
+
+	local function applyState(nextState, notify)
+		state = nextState == true
+		local info = TweenInfo.new(0.15, Enum.EasingStyle.Quad)
+		TweenService:Create(sw, info, {BackgroundColor3 = state and PURPLE or offColor}):Play()
+		TweenService:Create(knob, info, {Position = state and UDim2.new(1, -23, 0.5, -10) or UDim2.new(0, 3, 0.5, -10)}):Play()
+		st.Color = state and PURPLE_LIGHT or offStroke
+
+		if notify and onChange then
+			local ok, err = pcall(onChange, state)
+			if not ok then warn("[ScriptEliet] Toggle '" .. text .. "' callback error: " .. tostring(err)) end
+		end
+	end
+
+	sw.Activated:Connect(function()
+		if busy then return end
+		busy = true
+		applyState(not state, true)
+		task.defer(function() busy = false end)
+	end)
+
+	if onChange then
+		local ok, err = pcall(onChange, state)
+		if not ok then warn("[ScriptEliet] Toggle '" .. text .. "' initial callback error: " .. tostring(err)) end
+	end
+
+	return sw, function(value) applyState(value, true) end
+end
+
+local function makeSlider(parent, iconName, text, min, max, default, decimals, order, onValueChanged)
+	local row = makeRow(parent, iconName, text, order, 80)
+	local track = new("Frame", {
+		Size = UDim2.new(1, -205, 0, 8), Position = UDim2.new(0, 125, 0.5, -4),
+		BackgroundColor3 = Color3.fromRGB(45, 45, 45), ZIndex = 4,
+	}, row)
+	corner(track, 4)
+	local fill = new("Frame", {Size = UDim2.fromScale(0, 1), BackgroundColor3 = PURPLE, ZIndex = 5}, track)
+	corner(fill, 4)
+	new("UIGradient", {Color = ColorSequence.new(Color3.fromRGB(180, 180, 180), Color3.fromRGB(255, 255, 255))}, fill)
+	local knob = new("Frame", {Size = UDim2.fromOffset(16, 16), BackgroundColor3 = WHITE, ZIndex = 6}, track)
+	corner(knob, 8); stroke(knob, PURPLE, 2)
+	local hit = new("TextButton", {
+		Text = "", BackgroundTransparency = 1, Size = UDim2.new(1, 16, 0, 30),
+		Position = UDim2.new(0, -8, 0.5, -15), ZIndex = 7,
+	}, track)
+	local valLabel = new("TextLabel", {
+		Font = Enum.Font.GothamMedium, TextSize = 16, TextColor3 = WHITE, TextXAlignment = Enum.TextXAlignment.Right,
+		Size = UDim2.fromOffset(50, 38), Position = UDim2.new(1, -56, 0, 0), BackgroundTransparency = 1, Text = "", ZIndex = 4,
+	}, row)
+
+	local function setAlpha(a)
+		a = math.clamp(a, 0, 1)
+		fill.Size = UDim2.fromScale(a, 1)
+		knob.Position = UDim2.new(a, -8, 0.5, -8)
+		local v = min + a * (max - min)
+		if decimals == 0 then v = math.floor(v + 0.5) end
+		valLabel.Text = decimals == 0 and string.format("%d", v) or string.format("%." .. decimals .. "f", v)
+		if onValueChanged then onValueChanged(v) end
+	end
+	setAlpha((default - min) / (max - min))
+
+	local dragging = false
+	local function fromInput(i)
+		setAlpha((i.Position.X - track.AbsolutePosition.X) / track.AbsoluteSize.X)
+	end
+	hit.InputBegan:Connect(function(i)
+		if isPointer(i) then dragging = true; fromInput(i) end
+	end)
+	UIS.InputChanged:Connect(function(i)
+		if dragging and isMove(i) then fromInput(i) end
+	end)
+	UIS.InputEnded:Connect(function(i)
+		if isPointer(i) then dragging = false end
+	end)
+end
+
+local function makeDropdown(parent, iconName, text, options, default, order, onChanged)
+	local row = makeRow(parent, iconName, text, order, 100)
+	local btn = new("TextButton", {
+		Text = default, Font = Enum.Font.GothamMedium, TextSize = 15, TextColor3 = PURPLE_LIGHT,
+		TextXAlignment = Enum.TextXAlignment.Left, AutoButtonColor = false,
+		Size = UDim2.fromOffset(120, 28), Position = UDim2.new(1, -128, 0.5, -14),
+		BackgroundColor3 = Color3.fromRGB(16, 16, 16), ZIndex = 4,
+	}, row)
+	corner(btn, 6); stroke(btn, PURPLE, 1.2)
+	new("UIPadding", {PaddingLeft = UDim.new(0, 10)}, btn)
+	icon(btn, "chevron-down", 16, PURPLE_LIGHT, {AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(1, -24, 0.5, 0), ZIndex = 5})
+
+	local list = new("Frame", {
+		Visible = false, ZIndex = 20, Size = UDim2.fromOffset(120, #options * 28),
+		Position = UDim2.new(0, 0, 1, 2), BackgroundColor3 = Color3.fromRGB(16, 16, 16),
+	}, btn)
+	corner(list, 6); stroke(list, PURPLE, 1.2)
+	new("UIListLayout", {}, list)
+	for _, opt in ipairs(options) do
+		local o = new("TextButton", {
+			Text = opt, Font = Enum.Font.GothamMedium, TextSize = 14, TextColor3 = WHITE, ZIndex = 21,
+			Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1,
+		}, list)
+		o.MouseButton1Click:Connect(function()
+			btn.Text = opt
+			list.Visible = false
+			if onChanged then onChanged(opt) end
+		end)
+	end
+	btn.MouseButton1Click:Connect(function() list.Visible = not list.Visible end)
+end
+
+-- ═══════════════════════════════════════════
+-- ESP & AIMBOT LOGIC (เก็บไว้ครบ)
+-- ═══════════════════════════════════════════
+local ESPState = { Enabled = false, Box = false, Health = false, Name = false, Distance = false, Highlight = false }
+local ESPSettings = {
+	BoxColor = Color3.fromRGB(255, 70, 70),
+	AllyColor = Color3.fromRGB(80, 255, 120),
+	BoxThickness = 2, CornerLength = 0.25,
+	CharacterHeight = 5.4, CharacterWidth = 3,
+	CardWidth = 150, CardHeight = 40, CardGap = 0.4,
+	MaxDistance = 100, DistanceMultiplier = 0.28, HideForceField = true,
+}
+local ESPRangeMeters = 100
+local AimRangeMeters = 100
+local DistanceMultiplier = ESPSettings.DistanceMultiplier
+local espMaxStuds = ESPRangeMeters / DistanceMultiplier
+local aimMaxStuds = AimRangeMeters / DistanceMultiplier
+local espBoxes, espPending = {}, {}
+
+local function updateESPMaxStuds()
+	espMaxStuds = ESPRangeMeters / DistanceMultiplier
+	for _, data in pairs(espBoxes) do
+		if data.boxGui then data.boxGui.MaxDistance = espMaxStuds end
+		if data.cardGui then data.cardGui.MaxDistance = espMaxStuds end
+		if data.distGui then data.distGui.MaxDistance = espMaxStuds end
+	end
+end
+local function updateAimMaxStuds()
+	aimMaxStuds = AimRangeMeters / DistanceMultiplier
+end
+
+local espContainer = new("ScreenGui", {
+	Name = "BoxESP",
+	ResetOnSpawn = false,
+	IgnoreGuiInset = true,
+	DisplayOrder = 5,
+}, playerGui)
+
+local function ucorner(p, r) return new("UICorner", {CornerRadius = r}, p) end
+local function newBillboard(root, props)
+	local base = { Adornee = root, AlwaysOnTop = true, LightInfluence = 0, ResetOnSpawn = false, MaxDistance = espMaxStuds }
+	for k, v in pairs(props) do base[k] = v end
+	return new("BillboardGui", base, espContainer)
+end
+
+local function createBox(root)
+	local S = ESPSettings
+	local g = newBillboard(root, {Size = UDim2.fromScale(S.CharacterWidth, S.CharacterHeight)})
+	local frame = new("Frame", {BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1)}, g)
+	local frames = {}
+	local t, c = S.BoxThickness, S.CornerLength
+	local horiz = UDim2.new(c, 0, 0, t)
+	local vert = UDim2.new(0, t, c * 0.55, 0)
+	for _, a in ipairs({{0, 0}, {1, 0}, {0, 1}, {1, 1}}) do
+		for _, size in ipairs({horiz, vert}) do
+			frames[#frames + 1] = new("Frame", {
+				AnchorPoint = Vector2.new(a[1], a[2]), Position = UDim2.fromScale(a[1], a[2]),
+				Size = size, BackgroundColor3 = S.BoxColor, BorderSizePixel = 0,
+			}, frame)
+		end
+	end
+	return g, frames
+end
+
+local function createProfile(root, plr)
+	local S = ESPSettings
+	local g = newBillboard(root, {
+		Size = UDim2.fromOffset(S.CardWidth, S.CardHeight),
+		StudsOffsetWorldSpace = Vector3.new(0, S.CharacterHeight / 2 + S.CardGap, 0),
+		SizeOffset = Vector2.new(0, 0.5),
+	})
+	local card = new("Frame", {
+		Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(18, 18, 22),
+		BackgroundTransparency = 0.25, BorderSizePixel = 0,
+	}, g)
+	ucorner(card, UDim.new(0, 8))
+	new("UIStroke", {Color = WHITE, Transparency = 0.8, Thickness = 1}, card)
+	local avatar = new("ImageLabel", {
+		Position = UDim2.fromOffset(5, 5), Size = UDim2.fromOffset(30, 30),
+		BackgroundColor3 = Color3.fromRGB(45, 45, 52), BorderSizePixel = 0,
+	}, card)
+	ucorner(avatar, UDim.new(1, 0))
+	local avatarStroke = new("UIStroke", {Color = S.BoxColor, Thickness = 1.5}, avatar)
+	task.spawn(function()
+		local ok, img = pcall(Players.GetUserThumbnailAsync, Players, plr.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size48x48)
+		if ok then avatar.Image = img end
+	end)
+	local nameLabel = new("TextLabel", {
+		Position = UDim2.fromOffset(42, 4), Size = UDim2.new(1, -78, 0, 16),
+		BackgroundTransparency = 1, Text = plr.DisplayName, TextColor3 = WHITE,
+		Font = Enum.Font.GothamBold, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+	}, card)
+	return g, card, {avatar = avatar, nameLabel = nameLabel, avatarStroke = avatarStroke}
+end
+
+local function createHealth(card)
+	local label = new("TextLabel", {
+		AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 4),
+		Size = UDim2.fromOffset(34, 16), BackgroundTransparency = 1, Text = "100",
+		TextColor3 = Color3.fromRGB(200, 200, 205), Font = Enum.Font.GothamMedium,
+		TextSize = 12, TextXAlignment = Enum.TextXAlignment.Right,
+	}, card)
+	local back = new("Frame", {
+		Position = UDim2.fromOffset(42, 25), Size = UDim2.new(1, -50, 0, 7),
+		BackgroundColor3 = Color3.fromRGB(50, 50, 58), BorderSizePixel = 0,
+	}, card)
+	ucorner(back, UDim.new(1, 0))
+	local fill = new("Frame", {
+		Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(80, 255, 120), BorderSizePixel = 0,
+	}, back)
+	ucorner(fill, UDim.new(1, 0))
+	return {label = label, back = back, fill = fill}
+end
+
+local function createDist(root)
+	local g = newBillboard(root, {
+		Size = UDim2.fromOffset(80, 16),
+		StudsOffsetWorldSpace = Vector3.new(0, -ESPSettings.CharacterHeight / 2 - 0.2, 0),
+		SizeOffset = Vector2.new(0, -0.5),
+	})
+	local label = new("TextLabel", {
+		Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "0 m",
+		TextColor3 = WHITE, TextStrokeTransparency = 0.3, Font = Enum.Font.GothamMedium, TextSize = 13,
+	}, g)
+	return g, label
+end
+
+local function sameTeam(plr)
+	if plr == player then return true end
+	if player.Team and plr.Team then return player.Team == plr.Team end
+	if player.Neutral or plr.Neutral then return false end
+	return player.TeamColor == plr.TeamColor
+end
+
+local function espIsTarget(plr)
+	if plr == player then return false end
+	if ESPSettings.HideForceField then
+		local c = plr.Character
+		if c and c:FindFirstChildOfClass("ForceField") then return false end
+	end
+	return true
+end
+
+local function espRemove(character)
+	espPending[character] = nil
+	local data = espBoxes[character]
+	if data then
+		data.boxGui:Destroy()
+		data.cardGui:Destroy()
+		data.distGui:Destroy()
+		if data.highlight then data.highlight:Destroy() end
+		espBoxes[character] = nil
+	end
+end
+
+local function espAdd(character, plr)
+	if espBoxes[character] or espPending[character] then return end
+	espPending[character] = true
+	local humanoid = character:WaitForChild("Humanoid", 5)
+	local root = character:WaitForChild("HumanoidRootPart", 5)
+	if not humanoid or not root then espPending[character] = nil return end
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+
+	local boxGui, boxFrames = createBox(root)
+	local cardGui, card, profileRefs = createProfile(root, plr)
+	local healthRefs = createHealth(card)
+	local distGui, distLabel = createDist(root)
+	local highlight = Instance.new("Highlight")
+	highlight.Name = "ScriptEliteESPHighlight"
+	highlight.Adornee = character
+	highlight.Enabled = false
+	highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+	highlight.FillColor = ESPSettings.BoxColor
+	highlight.FillTransparency = 0.78
+	highlight.OutlineColor = ESPSettings.BoxColor
+	highlight.OutlineTransparency = 0
+	highlight.Parent = character
+
+	espBoxes[character] = {
+		player = plr, humanoid = humanoid, root = root,
+		boxGui = boxGui, boxFrames = boxFrames, cardGui = cardGui, distGui = distGui,
+		profileRefs = profileRefs, healthRefs = healthRefs, distLabel = distLabel, highlight = highlight,
+	}
+	espPending[character] = nil
+end
+
+local function espSetup(plr)
+	if plr == player then return end
+	local function onCharacter(character)
+		espAdd(character, plr)
+		local hum = character:WaitForChild("Humanoid", 5)
+		if hum then hum.Died:Connect(function() espRemove(character) end) end
+	end
+	if plr.Character then task.spawn(onCharacter, plr.Character) end
+	plr.CharacterAdded:Connect(onCharacter)
+	plr.CharacterRemoving:Connect(espRemove)
+end
+
+for _, p in ipairs(Players:GetPlayers()) do espSetup(p) end
+Players.PlayerAdded:Connect(espSetup)
+
+local function espUpdate(character, data)
+	if not character.Parent or not data.root.Parent then espRemove(character) return end
+	local show = ESPState.Enabled and espIsTarget(data.player)
+	data.boxGui.Enabled = show and ESPState.Box
+	data.cardGui.Enabled = show and (ESPState.Name or ESPState.Health)
+	data.distGui.Enabled = show and ESPState.Distance
+	local inRange = (camera.CFrame.Position - data.root.Position).Magnitude <= espMaxStuds
+	if data.highlight then data.highlight.Enabled = show and inRange and ESPState.Highlight end
+	if not show then return end
+
+	local ally = sameTeam(data.player)
+	local col = ally and ESPSettings.AllyColor or ESPSettings.BoxColor
+	if data.ally ~= ally then
+		data.ally = ally
+		for _, f in ipairs(data.boxFrames) do f.BackgroundColor3 = col end
+		data.profileRefs.avatarStroke.Color = col
+	end
+	if data.highlight then data.highlight.FillColor = col data.highlight.OutlineColor = col end
+
+	data.profileRefs.avatar.Visible = ESPState.Name
+	data.profileRefs.nameLabel.Visible = ESPState.Name
+	data.healthRefs.label.Visible = ESPState.Health
+	data.healthRefs.back.Visible = ESPState.Health
+	if ESPState.Health then
+		local pct = math.clamp(data.humanoid.Health / math.max(data.humanoid.MaxHealth, 1), 0, 1)
+		data.healthRefs.fill.Size = UDim2.fromScale(pct, 1)
+		data.healthRefs.fill.BackgroundColor3 = Color3.fromRGB(255, 70, 70):Lerp(Color3.fromRGB(80, 255, 120), pct)
+		data.healthRefs.label.Text = tostring(math.ceil(data.humanoid.Health))
+	end
+	if ESPState.Distance then
+		local d = (camera.CFrame.Position - data.root.Position).Magnitude * ESPSettings.DistanceMultiplier
+		data.distLabel.Text = string.format("%d m", math.floor(d + 0.5))
+	end
+end
+
+RunService.RenderStepped:Connect(function()
+	for character, data in pairs(espBoxes) do espUpdate(character, data) end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(2)
+		for _, p in ipairs(Players:GetPlayers()) do
+			local c = p.Character
+			if p ~= player and c and c.Parent and not espBoxes[c] and not espPending[c] then
+				local hum = c:FindFirstChildOfClass("Humanoid")
+				if hum and hum.Health > 0 then espAdd(c, p) end
+			end
+		end
+	end
+end)
+
+-- FOV Indicator
+local fovGui = new("ScreenGui", {Name = "FOVIndicator", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 4}, playerGui)
+local fovCircle = new("Frame", {
+	Name = "FOVCircle", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.fromOffset(0, 0), BackgroundTransparency = 1, Visible = false,
+}, fovGui)
+new("UICorner", {CornerRadius = UDim.new(1, 0)}, fovCircle)
+stroke(fovCircle, PURPLE_LIGHT, 1.5).Transparency = 0.15
+
+local currentFOV = 150
+local fovEnabled = false
+local function updateFOVCircle(value)
+	if value ~= nil then currentFOV = math.clamp(value, 0, 360) end
+	local view = camera and camera.ViewportSize or Vector2.new(800, 600)
+	local diameter = math.floor(math.min(view.X, view.Y) * (currentFOV / 360))
+	fovCircle.Size = UDim2.fromOffset(diameter, diameter)
+	fovCircle.Visible = fovEnabled and currentFOV > 0
+end
+local function setFOVEnabled(enabled)
+	fovEnabled = enabled == true
+	updateFOVCircle(currentFOV)
+end
+updateFOVCircle(currentFOV)
+if camera then camera:GetPropertyChangedSignal("ViewportSize"):Connect(function() updateFOVCircle(currentFOV) end) end
+
+-- Aimbot Variables
+local aimEnabled = false
+local aimPartName = "Head"
+local aimWallCheck = false
+local aimTarget = nil
+
+local function getAimPart(character)
+	if not character then return nil end
+	local partNames = {
+		Head = {"Head"},
+		Torso = {"UpperTorso", "Torso", "HumanoidRootPart"},
+		Arms = {"RightHand", "LeftHand", "Right Arm", "Left Arm"},
+		Legs = {"RightFoot", "LeftFoot", "Right Leg", "Left Leg"},
+	}
+	for _, name in ipairs(partNames[aimPartName] or {"Head"}) do
+		local part = character:FindFirstChild(name)
+		if part and part:IsA("BasePart") then return part end
+	end
+	return character:FindFirstChild("HumanoidRootPart")
+end
+
+local function isValidAimTarget(targetPlayer)
+	if not targetPlayer or targetPlayer == player then return false end
+	local character = targetPlayer.Character
+	if not character then return false end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	return humanoid ~= nil and humanoid.Health > 0 and getAimPart(character) ~= nil
+end
+
+local function hasClearLineOfSight(targetPlayer, targetPart)
+	if not aimWallCheck then return true end
+	if not targetPlayer or not targetPlayer.Character or not targetPart then return false end
+	local origin = camera.CFrame.Position
+	local direction = targetPart.Position - origin
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = {player.Character}
+	params.IgnoreWater = true
+	local result = workspace:Raycast(origin, direction, params)
+	return result ~= nil and result.Instance:IsDescendantOf(targetPlayer.Character)
+end
+
+RunService:BindToRenderStep("ScriptElite_FOV_AimAssist", Enum.RenderPriority.Camera.Value + 1, function(dt)
+	if not aimEnabled or not camera or currentFOV <= 0 then aimTarget = nil return end
+	local viewport = camera.ViewportSize
+	local center = Vector2.new(viewport.X * 0.5, viewport.Y * 0.5)
+	local radius = math.min(viewport.X, viewport.Y) * (currentFOV / 720)
+	local bestDistance = radius
+	local bestPart = nil
+
+	for _, targetPlayer in ipairs(Players:GetPlayers()) do
+		if isValidAimTarget(targetPlayer) then
+			local part = getAimPart(targetPlayer.Character)
+			local worldDistance = (camera.CFrame.Position - part.Position).Magnitude
+			local withinAimRange = worldDistance <= aimMaxStuds
+			local screenPoint, onScreen = camera:WorldToViewportPoint(part.Position)
+			if withinAimRange and onScreen and screenPoint.Z > 0 and hasClearLineOfSight(targetPlayer, part) then
+				local distance = (Vector2.new(screenPoint.X, screenPoint.Y) - center).Magnitude
+				if distance <= bestDistance then
+					bestDistance = distance
+					bestPart = part
+				end
+			end
+		end
+	end
+
+	aimTarget = bestPart
+	if aimTarget and aimTarget.Parent then
+		camera.CFrame = CFrame.lookAt(camera.CFrame.Position, aimTarget.Position)
+	end
+end)
+
+-- Sections วางคู่กันเป็นคอลัมน์
+local aimSec = makeSection("Aimbot", "crosshair", 1, true)
+makeToggle(aimSec, "crosshair", "Enable Aimbot", false, 1, function(enabled)
+	aimEnabled = enabled
+	setFOVEnabled(enabled)
+	if not enabled then aimTarget = nil end
+end)
+makeDropdown(aimSec, "user-round", "Aim Part", {"Head", "Torso", "Arms", "Legs"}, "Head", 2, function(value) aimPartName = value end)
+makeSlider(aimSec, "crosshair", "FOV", 0, 360, 150, 0, 3, updateFOVCircle)
+makeToggle(aimSec, "eye", "Wall Check", false, 4, function(enabled) aimWallCheck = enabled == true end)
+makeSlider(aimSec, "map-pin", "Aim Range", 10, 500, AimRangeMeters, 0, 5, function(value)
+	AimRangeMeters = value
+	updateAimMaxStuds()
+end)
+
+local espSec = makeSection("ESP", "eye", 2, true)
+makeToggle(espSec, "eye", "Enable ESP", ESPState.Enabled, 1, function(v) ESPState.Enabled = v end)
+makeToggle(espSec, "square", "Box", ESPState.Box, 2, function(v) ESPState.Box = v end)
+makeToggle(espSec, "plus", "Health Bar", ESPState.Health, 3, function(v) ESPState.Health = v end)
+makeToggle(espSec, "user", "Name", ESPState.Name, 4, function(v) ESPState.Name = v end)
+makeToggle(espSec, "map-pin", "Distance", ESPState.Distance, 5, function(v) ESPState.Distance = v end)
+makeToggle(espSec, "highlighter", "Highlight", ESPState.Highlight, 6, function(v) ESPState.Highlight = v end)
+makeSlider(espSec, "map-pin", "ESP Range", 10, 500, ESPRangeMeters, 0, 7, function(value)
+	ESPRangeMeters = value
+	updateESPMaxStuds()
+end)
+
+-- Toggle Menu & Button
+local toggleBtn
+local function setToggleImage(imageId) toggleBtn.Image = imageId end
+local function toggleMenu()
+	main.Visible = not main.Visible
+	setToggleImage(main.Visible and TOGGLE_IMAGE_OPEN or TOGGLE_IMAGE_CLOSED)
+end
+
+toggleBtn = new("ImageButton", {
+	Name = "ToggleButton", BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false,
+	Image = main.Visible and TOGGLE_IMAGE_OPEN or TOGGLE_IMAGE_CLOSED,
+	ScaleType = Enum.ScaleType.Fit, Size = UDim2.fromOffset(TOGGLE_SIZE, TOGGLE_SIZE),
+	AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), ZIndex = 50,
+}, gui)
+setToggleImage(main.Visible and TOGGLE_IMAGE_OPEN or TOGGLE_IMAGE_CLOSED)
+
+do
+	local pressing, moved, startPos, startInput = false, false, nil, nil
+	toggleBtn.InputBegan:Connect(function(i)
+		if isPointer(i) then pressing, moved, startPos, startInput = true, false, toggleBtn.Position, i.Position end
+	end)
+	UIS.InputChanged:Connect(function(i)
+		if pressing and isMove(i) then
+			local d = i.Position - startInput
+			if d.Magnitude > 8 then moved = true end
+			if moved then
+				toggleBtn.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+			end
+		end
+	end)
+	UIS.InputEnded:Connect(function(i)
+		if pressing and isPointer(i) then
+			pressing = false
+			if not moved then toggleMenu() end
+		end
+	end)
+end
+
+closeBtn.MouseButton1Click:Connect(function()
+	main.Visible = false
+	setToggleImage(TOGGLE_IMAGE_CLOSED)
+end)
+
+UIS.InputBegan:Connect(function(i, processed)
+	if not processed and i.KeyCode == TOGGLE_KEY then toggleMenu() end
+end)

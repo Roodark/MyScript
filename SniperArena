@@ -1,3 +1,6 @@
+-- ═══════════════════════════════════════════
+-- SniperArena (Logic เดิม 100%) + UI ใหม่จาก Ui 17-12-26
+-- ═══════════════════════════════════════════
 local LOGO_IMAGE   = "rbxassetid://111361940173275"
 local TOGGLE_IMAGE_OPEN = "rbxassetid://131987973097888"
 local TOGGLE_IMAGE_CLOSED = "rbxassetid://134750168092679"
@@ -17,6 +20,9 @@ local PURPLE = Color3.fromRGB(235, 235, 235)
 local PURPLE_LIGHT = Color3.fromRGB(255, 255, 255)
 local LOAD_W, LOAD_H = 340, 194
 
+-- ═══════════════════════════════════════════
+-- Loading Screen (จาก Ui 17-12-26)
+-- ═══════════════════════════════════════════
 local loadGui = Instance.new("ScreenGui")
 loadGui.Name = "LoadingScreen"
 loadGui.ResetOnSpawn = false
@@ -153,6 +159,9 @@ task.wait(0.4)
 loadConn:Disconnect()
 loadGui:Destroy()
 
+-- ═══════════════════════════════════════════
+-- Main Script (UI ONLY โครงจาก Ui 17-12-26)
+-- ═══════════════════════════════════════════
 local player = Players.LocalPlayer
 camera = workspace.CurrentCamera
 local BG = Color3.fromRGB(12, 12, 12)
@@ -160,6 +169,7 @@ local ROW = Color3.fromRGB(22, 22, 22)
 local WHITE = Color3.new(1, 1, 1)
 
 local BASE_W, BASE_H = 680, 450
+local IS_MOBILE = UIS.TouchEnabled and (not UIS.KeyboardEnabled or not UIS.MouseEnabled)
 
 local function hasImage(id)
 	return id ~= nil and id ~= "" and id ~= "rbxassetid://0"
@@ -225,6 +235,7 @@ local gui = new("ScreenGui", {
 	ResetOnSpawn = false,
 	DisplayOrder = 999999,
 	ZIndexBehavior = Enum.ZIndexBehavior.Global,
+	IgnoreGuiInset = true,
 }, playerGui)
 
 gui.AncestryChanged:Connect(function()
@@ -354,6 +365,8 @@ new("UIListLayout", {Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.Layout
 minBtn.MouseButton1Click:Connect(function() content.Visible = not content.Visible end)
 
 local COL_GAP = 8
+local MAX_BODY_HEIGHT = 260
+
 local columns = new("Frame", {
 	Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
 	BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 2,
@@ -393,13 +406,23 @@ local function makeSection(title, iconName, order, startOpen)
 		Size = UDim2.new(1, -90, 1, 0), Position = UDim2.fromOffset(52, 0), BackgroundTransparency = 1, ZIndex = 3}, head)
 	local arrow = icon(head, "chevron-up", 24, WHITE, {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -24, 0.5, 0), ZIndex = 3})
 
-	local body = new("Frame", {
-		Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+	local body = new("ScrollingFrame", {
+		Size = UDim2.new(1, 0, 0, 0), BorderSizePixel = 0,
 		BackgroundColor3 = Color3.fromRGB(8, 8, 8), LayoutOrder = 2, ZIndex = 2,
+		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		ScrollBarThickness = 4, ScrollBarImageColor3 = PURPLE,
 	}, section)
 	corner(body, 8); stroke(body, Color3.fromRGB(70, 70, 70), 1)
-	new("UIPadding", {PaddingTop = UDim.new(0, 5), PaddingBottom = UDim.new(0, 5), PaddingLeft = UDim.new(0, 5), PaddingRight = UDim.new(0, 5)}, body)
-	new("UIListLayout", {Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder}, body)
+	new("UIPadding", {PaddingTop = UDim.new(0, 5), PaddingBottom = UDim.new(0, 5), PaddingLeft = UDim.new(0, 5), PaddingRight = UDim.new(0, 8)}, body)
+	local list = new("UIListLayout", {Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder}, body)
+
+	local function fit()
+		local h = list.AbsoluteContentSize.Y / uiScale.Scale + 10
+		body.Size = UDim2.new(1, 0, 0, math.min(h, MAX_BODY_HEIGHT))
+	end
+	list:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fit)
+	fit()
 
 	body.Visible = startOpen ~= false
 	arrow.Rotation = body.Visible and 0 or 180
@@ -427,14 +450,10 @@ local function makeToggle(parent, iconName, text, default, order, onChange)
 	local offStroke = Color3.fromRGB(90, 90, 90)
 	local sw = new("TextButton", {
 		Name = "Toggle_" .. (text:gsub("%s+", "")),
-		Text = "",
-		Size = UDim2.fromOffset(50, 26),
+		Text = "", Size = UDim2.fromOffset(50, 26),
 		Position = UDim2.new(1, -58, 0.5, -13),
-		AutoButtonColor = false,
-		Active = true,
-		Selectable = true,
-		BackgroundColor3 = default and PURPLE or offColor,
-		ZIndex = 4,
+		AutoButtonColor = false, Active = true, Selectable = true,
+		BackgroundColor3 = default and PURPLE or offColor, ZIndex = 4,
 	}, row)
 	corner(sw, 13)
 	local st = stroke(sw, default and PURPLE_LIGHT or offStroke, 1.5)
@@ -451,14 +470,14 @@ local function makeToggle(parent, iconName, text, default, order, onChange)
 
 	local function applyState(nextState, notify)
 		state = nextState == true
-		local info = TweenInfo.new(0.15, Enum.EasingStyle.Quad)
-		TweenService:Create(sw, info, {BackgroundColor3 = state and PURPLE or offColor}):Play()
-		TweenService:Create(knob, info, {Position = state and UDim2.new(1, -23, 0.5, -10) or UDim2.new(0, 3, 0.5, -10)}):Play()
+		local tInfo = TweenInfo.new(0.15, Enum.EasingStyle.Quad)
+		TweenService:Create(sw, tInfo, {BackgroundColor3 = state and PURPLE or offColor}):Play()
+		TweenService:Create(knob, tInfo, {Position = state and UDim2.new(1, -23, 0.5, -10) or UDim2.new(0, 3, 0.5, -10)}):Play()
 		st.Color = state and PURPLE_LIGHT or offStroke
 
 		if notify and onChange then
 			local ok, err = pcall(onChange, state)
-			if not ok then warn("[ScriptEliet] Toggle '" .. text .. "' callback error: " .. tostring(err)) end
+			if not ok then warn("[ScriptEliet] Toggle error: " .. tostring(err)) end
 		end
 	end
 
@@ -469,11 +488,7 @@ local function makeToggle(parent, iconName, text, default, order, onChange)
 		task.defer(function() busy = false end)
 	end)
 
-	if onChange then
-		local ok, err = pcall(onChange, state)
-		if not ok then warn("[ScriptEliet] Toggle '" .. text .. "' initial callback error: " .. tostring(err)) end
-	end
-
+	if onChange then pcall(onChange, state) end
 	return sw, function(value) applyState(value, true) end
 end
 
@@ -514,13 +529,13 @@ local function makeSlider(parent, iconName, text, min, max, default, decimals, o
 		setAlpha((i.Position.X - track.AbsolutePosition.X) / track.AbsoluteSize.X)
 	end
 	hit.InputBegan:Connect(function(i)
-		if isPointer(i) then dragging = true; fromInput(i) end
+		if isPointer(i) then dragging = true; parent.ScrollingEnabled = false; fromInput(i) end
 	end)
 	UIS.InputChanged:Connect(function(i)
 		if dragging and isMove(i) then fromInput(i) end
 	end)
 	UIS.InputEnded:Connect(function(i)
-		if isPointer(i) then dragging = false end
+		if isPointer(i) and dragging then dragging = false; parent.ScrollingEnabled = true end
 	end)
 end
 
@@ -537,9 +552,9 @@ local function makeDropdown(parent, iconName, text, options, default, order, onC
 	icon(btn, "chevron-down", 16, PURPLE_LIGHT, {AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(1, -24, 0.5, 0), ZIndex = 5})
 
 	local list = new("Frame", {
-		Visible = false, ZIndex = 20, Size = UDim2.fromOffset(120, #options * 28),
-		Position = UDim2.new(0, 0, 1, 2), BackgroundColor3 = Color3.fromRGB(16, 16, 16),
-	}, btn)
+		Visible = false, ZIndex = 20, Size = UDim2.new(1, 0, 0, #options * 28),
+		LayoutOrder = order, BackgroundColor3 = Color3.fromRGB(16, 16, 16),
+	}, parent)
 	corner(list, 6); stroke(list, PURPLE, 1.2)
 	new("UIListLayout", {}, list)
 	for _, opt in ipairs(options) do
@@ -557,7 +572,7 @@ local function makeDropdown(parent, iconName, text, options, default, order, onC
 end
 
 -- ═══════════════════════════════════════════
--- ESP & AIMBOT LOGIC (เก็บไว้ครบ)
+-- ESP & AIMBOT LOGIC (โค้ดเดิมจาก SniperArena)
 -- ═══════════════════════════════════════════
 local ESPState = { Enabled = false, Box = false, Health = false, Name = false, Distance = false, Highlight = false }
 local ESPSettings = {
@@ -587,13 +602,7 @@ local function updateAimMaxStuds()
 	aimMaxStuds = AimRangeMeters / DistanceMultiplier
 end
 
-local espContainer = new("ScreenGui", {
-	Name = "BoxESP",
-	ResetOnSpawn = false,
-	IgnoreGuiInset = true,
-	DisplayOrder = 5,
-}, playerGui)
-
+local espContainer = new("ScreenGui", {Name = "BoxESP", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 5}, playerGui)
 local function ucorner(p, r) return new("UICorner", {CornerRadius = r}, p) end
 local function newBillboard(root, props)
 	local base = { Adornee = root, AlwaysOnTop = true, LightInfluence = 0, ResetOnSpawn = false, MaxDistance = espMaxStuds }
@@ -810,7 +819,9 @@ task.spawn(function()
 	end
 end)
 
+-- ═══════════════════════════════════════════
 -- FOV Indicator
+-- ═══════════════════════════════════════════
 local fovGui = new("ScreenGui", {Name = "FOVIndicator", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 4}, playerGui)
 local fovCircle = new("Frame", {
 	Name = "FOVCircle", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
@@ -833,7 +844,9 @@ local function setFOVEnabled(enabled)
 	updateFOVCircle(currentFOV)
 end
 updateFOVCircle(currentFOV)
-if camera then camera:GetPropertyChangedSignal("ViewportSize"):Connect(function() updateFOVCircle(currentFOV) end) end
+if camera then
+	camera:GetPropertyChangedSignal("ViewportSize"):Connect(function() updateFOVCircle(currentFOV) end)
+end
 
 -- Aimbot Variables
 local aimEnabled = false
@@ -907,7 +920,9 @@ RunService:BindToRenderStep("ScriptElite_FOV_AimAssist", Enum.RenderPriority.Cam
 	end
 end)
 
--- Sections วางคู่กันเป็นคอลัมน์
+-- ═══════════════════════════════════════════
+-- Sections (ผูก_LOGIC เดิมเข้ากับ UI ใหม่)
+-- ═══════════════════════════════════════════
 local aimSec = makeSection("Aimbot", "crosshair", 1, true)
 makeToggle(aimSec, "crosshair", "Enable Aimbot", false, 1, function(enabled)
 	aimEnabled = enabled
@@ -934,7 +949,9 @@ makeSlider(espSec, "map-pin", "ESP Range", 10, 500, ESPRangeMeters, 0, 7, functi
 	updateESPMaxStuds()
 end)
 
--- Toggle Menu & Button
+-- ═══════════════════════════════════════════
+-- Toggle Menu & Toggle Button
+-- ═══════════════════════════════════════════
 local toggleBtn
 local function setToggleImage(imageId) toggleBtn.Image = imageId end
 local function toggleMenu()
@@ -944,11 +961,10 @@ end
 
 toggleBtn = new("ImageButton", {
 	Name = "ToggleButton", BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false,
-	Image = main.Visible and TOGGLE_IMAGE_OPEN or TOGGLE_IMAGE_CLOSED,
-	ScaleType = Enum.ScaleType.Fit, Size = UDim2.fromOffset(TOGGLE_SIZE, TOGGLE_SIZE),
+	Image = TOGGLE_IMAGE_OPEN, ScaleType = Enum.ScaleType.Fit,
+	Size = UDim2.fromOffset(TOGGLE_SIZE, TOGGLE_SIZE),
 	AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), ZIndex = 50,
 }, gui)
-setToggleImage(main.Visible and TOGGLE_IMAGE_OPEN or TOGGLE_IMAGE_CLOSED)
 
 do
 	local pressing, moved, startPos, startInput = false, false, nil, nil

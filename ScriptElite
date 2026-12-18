@@ -1,4 +1,7 @@
+local ALLOWED_PLACE_ID = 122446657157717
 local MAIN_URL = "https://raw.githubusercontent.com/Roodark/MyScript/refs/heads/main/SniperArena"
+
+if game.PlaceId ~= ALLOWED_PLACE_ID then return end
 
 local function fetchSource(url)
 	local attempts = {
@@ -37,15 +40,6 @@ local function compile(src, chunkName)
 	return nil
 end
 
-local function run(url, chunkName)
-	local src = fetchSource(url)
-	if not src then warn("[ScriptElite] fetch failed") return end
-	local fn = compile(src, chunkName)
-	if not fn then warn("[ScriptElite] compile failed") return end
-	local ok, err = pcall(fn)
-	if not ok then warn("[ScriptElite] runtime error: " .. tostring(err)) end
-end
-
 task.spawn(function()
 	local lp = game:GetService("Players").LocalPlayer
 	if not lp then return end
@@ -54,5 +48,10 @@ task.spawn(function()
 		task.wait(0.25)
 	end
 
-	run(MAIN_URL, "=SniperArena")
+	local src = fetchSource(MAIN_URL)
+	if not src then warn("[ScriptElite] fetch failed") return end
+	local fn = compile(src, "=SniperArena")
+	if not fn then warn("[ScriptElite] compile failed") return end
+	local ok, err = pcall(fn)
+	if not ok then warn("[ScriptElite] runtime error: " .. tostring(err)) end
 end)

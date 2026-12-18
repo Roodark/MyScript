@@ -23,10 +23,10 @@ local function fetchSource(url)
 	return nil
 end
 
-local function compile(src)
+local function compile(src, chunkName)
 	local attempts = {
-		function() return loadstring(src, "=SniperArena") end,
-		function() return load(src, "=SniperArena") end,
+		function() return loadstring(src, chunkName) end,
+		function() return load(src, chunkName) end,
 	}
 	for _, fn in ipairs(attempts) do
 		local ok, res = pcall(fn)
@@ -37,6 +37,15 @@ local function compile(src)
 	return nil
 end
 
+local function run(url, chunkName)
+	local src = fetchSource(url)
+	if not src then warn("[ScriptElite] fetch failed") return end
+	local fn = compile(src, chunkName)
+	if not fn then warn("[ScriptElite] compile failed") return end
+	local ok, err = pcall(fn)
+	if not ok then warn("[ScriptElite] runtime error: " .. tostring(err)) end
+end
+
 task.spawn(function()
 	local lp = game:GetService("Players").LocalPlayer
 	if not lp then return end
@@ -45,11 +54,5 @@ task.spawn(function()
 		task.wait(0.25)
 	end
 
-	local src = fetchSource(MAIN_URL)
-	if not src then return end
-
-	local fn = compile(src)
-	if not fn then return end
-
-	pcall(fn)
+	run(MAIN_URL, "=SniperArena")
 end)

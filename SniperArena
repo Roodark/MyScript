@@ -8,8 +8,7 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local UIS = game:GetService("UserInputService")
-local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui", 15)
-if not playerGui then return end
+local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local camera = workspace.CurrentCamera
 
 local SUBTITLE = "B Y . X e R o 2"
@@ -127,7 +126,9 @@ percent.Text = "0%"
 percent.ZIndex = 2
 percent.Parent = card
 
-TweenService:Create(barFill, TweenInfo.new(LOAD_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {Size = UDim2.fromScale(1, 1)}):Play()
+local info = TweenInfo.new(LOAD_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+TweenService:Create(barFill, info, {Size = UDim2.fromScale(1, 1)}):Play()
+
 local start = os.clock()
 while true do
 	local t = math.clamp((os.clock() - start) / LOAD_TIME, 0, 1)
@@ -157,25 +158,22 @@ camera = workspace.CurrentCamera
 local BG = Color3.fromRGB(12, 12, 12)
 local ROW = Color3.fromRGB(22, 22, 22)
 local WHITE = Color3.new(1, 1, 1)
+
 local BASE_W, BASE_H = 680, 450
 
 local function hasImage(id)
 	return id ~= nil and id ~= "" and id ~= "rbxassetid://0"
 end
+
 local function new(class, props, parent)
 	local o = Instance.new(class)
 	for k, v in pairs(props) do o[k] = v end
 	o.Parent = parent
 	return o
 end
+
 local function corner(p, r) return new("UICorner", {CornerRadius = UDim.new(0, r)}, p) end
 local function stroke(p, c, t) return new("UIStroke", {Color = c, Thickness = t, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}, p) end
-local function isPointer(i)
-	return i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch
-end
-local function isMove(i)
-	return i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch
-end
 
 local ICONS = {
 	["crosshair"] = {16898613044, 453, 869},
@@ -209,6 +207,14 @@ local function icon(parent, name, size, color, props)
 	return img
 end
 
+local function isPointer(i)
+	return i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch
+end
+local function isMove(i)
+	return i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch
+end
+
+playerGui = player:WaitForChild("PlayerGui")
 for _, n in ipairs({"ScriptEliet", "SecurityDevMenu", "VersionLabel", "BoxESP", "FOVIndicator"}) do
 	local oldGui = playerGui:FindFirstChild(n)
 	if oldGui then oldGui:Destroy() end
@@ -219,8 +225,11 @@ local gui = new("ScreenGui", {
 	ResetOnSpawn = false,
 	DisplayOrder = 999999,
 	ZIndexBehavior = Enum.ZIndexBehavior.Global,
-	IgnoreGuiInset = true,
 }, playerGui)
+
+gui.AncestryChanged:Connect(function()
+	if not gui.Parent then gui.Parent = playerGui end
+end)
 
 local main = new("Frame", {
 	Size = UDim2.fromOffset(BASE_W, 0),
@@ -230,7 +239,7 @@ local main = new("Frame", {
 	BorderSizePixel = 0,
 	ClipsDescendants = true,
 	Visible = true,
-	ZIndex = 1,
+	ZIndex = -1,
 }, gui)
 corner(main, 14)
 stroke(main, PURPLE, 2.5)
@@ -261,7 +270,6 @@ local panel = new("Frame", {
 	Size = UDim2.new(1, 0, 0, 0),
 	AutomaticSize = Enum.AutomaticSize.Y,
 	BackgroundTransparency = 1,
-	ZIndex = 2,
 }, main)
 new("UIPadding", {PaddingBottom = UDim.new(0, 12), PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12), PaddingTop = UDim.new(0, 8)}, panel)
 new("UIListLayout", {Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder}, panel)
@@ -281,38 +289,40 @@ end
 panel:GetPropertyChangedSignal("AbsoluteSize"):Connect(syncSize)
 syncSize()
 
-local header = new("Frame", {Size = UDim2.new(1, 0, 0, 70), BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 2}, panel)
+local header = new("Frame", {Size = UDim2.new(1, 0, 0, 70), BackgroundTransparency = 1, LayoutOrder = 1}, panel)
+
 if hasImage(LOGO_IMAGE) then
 	new("ImageLabel", {
 		Image = LOGO_IMAGE, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit,
-		Size = UDim2.fromOffset(64, 64), Position = UDim2.fromOffset(0, 3), ZIndex = 2,
+		Size = UDim2.fromOffset(64, 64), Position = UDim2.fromOffset(0, 3),
 	}, header)
 else
-	icon(header, "crown", 18, PURPLE_LIGHT, {Position = UDim2.fromOffset(20, 0), ZIndex = 2})
+	icon(header, "crown", 18, PURPLE_LIGHT, {Position = UDim2.fromOffset(20, 0)})
 	new("TextLabel", {
 		Text = "M", Font = Enum.Font.GothamBlack, TextSize = 52, TextColor3 = PURPLE,
-		Size = UDim2.fromOffset(60, 50), Position = UDim2.fromOffset(0, 14), BackgroundTransparency = 1, ZIndex = 2,
+		Size = UDim2.fromOffset(60, 50), Position = UDim2.fromOffset(0, 14), BackgroundTransparency = 1,
 	}, header)
 end
+
 new("TextLabel", {
 	Text = 'ScriptEliet<font color="#FFFFFF">Dev</font>', RichText = true,
 	Font = Enum.Font.GothamBlack, TextSize = 26, TextColor3 = WHITE, TextXAlignment = Enum.TextXAlignment.Left,
-	Size = UDim2.fromOffset(180, 30), Position = UDim2.fromOffset(70, 12), BackgroundTransparency = 1, ZIndex = 2,
+	Size = UDim2.fromOffset(180, 30), Position = UDim2.fromOffset(70, 12), BackgroundTransparency = 1,
 }, header)
 new("TextLabel", {
 	Text = SUBTITLE, Font = Enum.Font.GothamMedium, TextSize = 9,
 	TextColor3 = Color3.fromRGB(190, 190, 190), TextXAlignment = Enum.TextXAlignment.Left,
-	Size = UDim2.fromOffset(200, 14), Position = UDim2.fromOffset(72, 44), BackgroundTransparency = 1, ZIndex = 2,
+	Size = UDim2.fromOffset(200, 14), Position = UDim2.fromOffset(72, 44), BackgroundTransparency = 1,
 }, header)
 
 local function headerBtn(iconName, x)
 	local b = new("TextButton", {
 		Text = "",
 		Size = UDim2.fromOffset(30, 30), Position = UDim2.new(1, x, 0, 4),
-		BackgroundColor3 = Color3.fromRGB(10, 10, 10), AutoButtonColor = true, ZIndex = 3,
+		BackgroundColor3 = Color3.fromRGB(10, 10, 10), AutoButtonColor = true,
 	}, header)
 	corner(b, 6); stroke(b, PURPLE, 1.5)
-	icon(b, iconName, 18, WHITE, {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ZIndex = 3})
+	icon(b, iconName, 18, WHITE, {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5)})
 	return b
 end
 local minBtn = headerBtn("minus", -70)
@@ -321,7 +331,9 @@ local closeBtn = headerBtn("x", -34)
 do
 	local dragging, startPos, startInput
 	header.InputBegan:Connect(function(i)
-		if isPointer(i) then dragging, startPos, startInput = true, main.Position, i.Position end
+		if isPointer(i) then
+			dragging, startPos, startInput = true, main.Position, i.Position
+		end
 	end)
 	UIS.InputChanged:Connect(function(i)
 		if dragging and isMove(i) then
@@ -336,7 +348,7 @@ end
 
 local content = new("Frame", {
 	Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
-	BackgroundTransparency = 1, LayoutOrder = 2, ZIndex = 2,
+	BackgroundTransparency = 1, LayoutOrder = 2,
 }, panel)
 new("UIListLayout", {Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder}, content)
 minBtn.MouseButton1Click:Connect(function() content.Visible = not content.Visible end)
@@ -346,7 +358,7 @@ local MAX_BODY_HEIGHT = 260
 
 local columns = new("Frame", {
 	Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
-	BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 2,
+	BackgroundTransparency = 1, LayoutOrder = 1,
 }, content)
 new("UIListLayout", {
 	FillDirection = Enum.FillDirection.Horizontal,
@@ -365,7 +377,7 @@ end
 local function makeSection(title, iconName, order, startOpen)
 	local section = new("Frame", {
 		Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundTransparency = 1, LayoutOrder = order, ZIndex = 2,
+		BackgroundTransparency = 1, LayoutOrder = order,
 	}, columns)
 	new("UIListLayout", {Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder}, section)
 	table.insert(sections, section)
@@ -373,19 +385,19 @@ local function makeSection(title, iconName, order, startOpen)
 
 	local head = new("TextButton", {
 		Text = "", Size = UDim2.new(1, 0, 0, 44), BackgroundColor3 = Color3.fromRGB(30, 30, 30),
-		AutoButtonColor = false, LayoutOrder = 1, ZIndex = 3,
+		AutoButtonColor = false, LayoutOrder = 1,
 	}, section)
 	corner(head, 8); stroke(head, PURPLE, 1.5)
 	new("UIGradient", {Color = ColorSequence.new(Color3.fromRGB(45, 45, 45), Color3.fromRGB(15, 15, 15))}, head)
-	icon(head, iconName, 26, WHITE, {AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0), ZIndex = 3})
+	icon(head, iconName, 26, WHITE, {AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 12, 0.5, 0)})
 	new("TextLabel", {Text = title, Font = Enum.Font.GothamBold, TextSize = 20, TextColor3 = WHITE,
 		TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
-		Size = UDim2.new(1, -90, 1, 0), Position = UDim2.fromOffset(52, 0), BackgroundTransparency = 1, ZIndex = 3}, head)
-	local arrow = icon(head, "chevron-up", 24, WHITE, {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -24, 0.5, 0), ZIndex = 3})
+		Size = UDim2.new(1, -90, 1, 0), Position = UDim2.fromOffset(52, 0), BackgroundTransparency = 1}, head)
+	local arrow = icon(head, "chevron-up", 24, WHITE, {AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -24, 0.5, 0)})
 
 	local body = new("ScrollingFrame", {
 		Size = UDim2.new(1, 0, 0, 0), BorderSizePixel = 0,
-		BackgroundColor3 = Color3.fromRGB(8, 8, 8), LayoutOrder = 2, ZIndex = 2,
+		BackgroundColor3 = Color3.fromRGB(8, 8, 8), LayoutOrder = 2,
 		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		ScrollBarThickness = 4, ScrollBarImageColor3 = PURPLE,
@@ -412,12 +424,12 @@ local function makeSection(title, iconName, order, startOpen)
 end
 
 local function makeRow(parent, iconName, text, order, labelWidth)
-	local row = new("Frame", {Size = UDim2.new(1, 0, 0, 38), BackgroundColor3 = ROW, LayoutOrder = order, ZIndex = 3}, parent)
+	local row = new("Frame", {Size = UDim2.new(1, 0, 0, 38), BackgroundColor3 = ROW, LayoutOrder = order}, parent)
 	corner(row, 6)
-	icon(row, iconName, 22, PURPLE_LIGHT, {AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 10, 0.5, 0), ZIndex = 3})
+	icon(row, iconName, 22, PURPLE_LIGHT, {AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 10, 0.5, 0)})
 	new("TextLabel", {Text = text, Font = Enum.Font.GothamMedium, TextSize = 15, TextColor3 = WHITE,
 		TextXAlignment = Enum.TextXAlignment.Left, Size = UDim2.fromOffset(labelWidth or 130, 38),
-		Position = UDim2.fromOffset(42, 0), BackgroundTransparency = 1, ZIndex = 3}, row)
+		Position = UDim2.fromOffset(42, 0), BackgroundTransparency = 1}, row)
 	return row
 end
 
@@ -427,10 +439,13 @@ local function makeToggle(parent, iconName, text, default, order, onChange)
 	local offStroke = Color3.fromRGB(90, 90, 90)
 	local sw = new("TextButton", {
 		Name = "Toggle_" .. (text:gsub("%s+", "")),
-		Text = "", Size = UDim2.fromOffset(50, 26),
+		Text = "",
+		Size = UDim2.fromOffset(50, 26),
 		Position = UDim2.new(1, -58, 0.5, -13),
-		AutoButtonColor = false, Active = true, Selectable = true,
-		BackgroundColor3 = default and PURPLE or offColor, ZIndex = 4,
+		AutoButtonColor = false,
+		Active = true,
+		Selectable = true,
+		BackgroundColor3 = default and PURPLE or offColor,
 	}, row)
 	corner(sw, 13)
 	local st = stroke(sw, default and PURPLE_LIGHT or offStroke, 1.5)
@@ -438,27 +453,37 @@ local function makeToggle(parent, iconName, text, default, order, onChange)
 		Size = UDim2.fromOffset(20, 20),
 		BackgroundColor3 = Color3.fromRGB(10, 10, 10),
 		Position = default and UDim2.new(1, -23, 0.5, -10) or UDim2.new(0, 3, 0.5, -10),
-		ZIndex = 5,
 	}, sw)
 	corner(knob, 10)
 
 	local state = default == true
 	local busy = false
+
 	local function applyState(nextState, notify)
 		state = nextState == true
 		local info = TweenInfo.new(0.15, Enum.EasingStyle.Quad)
 		TweenService:Create(sw, info, {BackgroundColor3 = state and PURPLE or offColor}):Play()
 		TweenService:Create(knob, info, {Position = state and UDim2.new(1, -23, 0.5, -10) or UDim2.new(0, 3, 0.5, -10)}):Play()
 		st.Color = state and PURPLE_LIGHT or offStroke
-		if notify and onChange then pcall(onChange, state) end
+
+		if notify and onChange then
+			local ok, err = pcall(onChange, state)
+			if not ok then warn("[ScriptEliet] Toggle '" .. text .. "' callback error: " .. tostring(err)) end
+		end
 	end
+
 	sw.Activated:Connect(function()
 		if busy then return end
 		busy = true
 		applyState(not state, true)
 		task.defer(function() busy = false end)
 	end)
-	if onChange then pcall(onChange, state) end
+
+	if onChange then
+		local ok, err = pcall(onChange, state)
+		if not ok then warn("[ScriptEliet] Toggle '" .. text .. "' initial callback error: " .. tostring(err)) end
+	end
+
 	return sw, function(value) applyState(value, true) end
 end
 
@@ -466,21 +491,21 @@ local function makeSlider(parent, iconName, text, min, max, default, decimals, o
 	local row = makeRow(parent, iconName, text, order, 80)
 	local track = new("Frame", {
 		Size = UDim2.new(1, -205, 0, 8), Position = UDim2.new(0, 125, 0.5, -4),
-		BackgroundColor3 = Color3.fromRGB(45, 45, 45), ZIndex = 4,
+		BackgroundColor3 = Color3.fromRGB(45, 45, 45),
 	}, row)
 	corner(track, 4)
-	local fill = new("Frame", {Size = UDim2.fromScale(0, 1), BackgroundColor3 = PURPLE, ZIndex = 5}, track)
+	local fill = new("Frame", {Size = UDim2.fromScale(0, 1), BackgroundColor3 = PURPLE}, track)
 	corner(fill, 4)
 	new("UIGradient", {Color = ColorSequence.new(Color3.fromRGB(180, 180, 180), Color3.fromRGB(255, 255, 255))}, fill)
-	local knob = new("Frame", {Size = UDim2.fromOffset(16, 16), BackgroundColor3 = WHITE, ZIndex = 6}, track)
+	local knob = new("Frame", {Size = UDim2.fromOffset(16, 16), BackgroundColor3 = WHITE, ZIndex = 3}, track)
 	corner(knob, 8); stroke(knob, PURPLE, 2)
 	local hit = new("TextButton", {
 		Text = "", BackgroundTransparency = 1, Size = UDim2.new(1, 16, 0, 30),
-		Position = UDim2.new(0, -8, 0.5, -15), ZIndex = 7,
+		Position = UDim2.new(0, -8, 0.5, -15), ZIndex = 4,
 	}, track)
 	local valLabel = new("TextLabel", {
 		Font = Enum.Font.GothamMedium, TextSize = 16, TextColor3 = WHITE, TextXAlignment = Enum.TextXAlignment.Right,
-		Size = UDim2.fromOffset(50, 38), Position = UDim2.new(1, -56, 0, 0), BackgroundTransparency = 1, Text = "", ZIndex = 4,
+		Size = UDim2.fromOffset(50, 38), Position = UDim2.new(1, -56, 0, 0), BackgroundTransparency = 1, Text = "",
 	}, row)
 
 	local function setAlpha(a)
@@ -490,7 +515,7 @@ local function makeSlider(parent, iconName, text, min, max, default, decimals, o
 		local v = min + a * (max - min)
 		if decimals == 0 then v = math.floor(v + 0.5) end
 		valLabel.Text = decimals == 0 and string.format("%d", v) or string.format("%." .. decimals .. "f", v)
-		if onValueChanged then pcall(onValueChanged, v) end
+		if onValueChanged then onValueChanged(v) end
 	end
 	setAlpha((default - min) / (max - min))
 
@@ -515,11 +540,11 @@ local function makeDropdown(parent, iconName, text, options, default, order, onC
 		Text = default, Font = Enum.Font.GothamMedium, TextSize = 15, TextColor3 = PURPLE_LIGHT,
 		TextXAlignment = Enum.TextXAlignment.Left, AutoButtonColor = false,
 		Size = UDim2.fromOffset(120, 28), Position = UDim2.new(1, -128, 0.5, -14),
-		BackgroundColor3 = Color3.fromRGB(16, 16, 16), ZIndex = 4,
+		BackgroundColor3 = Color3.fromRGB(16, 16, 16),
 	}, row)
 	corner(btn, 6); stroke(btn, PURPLE, 1.2)
 	new("UIPadding", {PaddingLeft = UDim.new(0, 10)}, btn)
-	icon(btn, "chevron-down", 16, PURPLE_LIGHT, {AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(1, -24, 0.5, 0), ZIndex = 5})
+	icon(btn, "chevron-down", 16, PURPLE_LIGHT, {AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(1, -24, 0.5, 0)})
 
 	local list = new("Frame", {
 		Visible = false, ZIndex = 20, Size = UDim2.new(1, 0, 0, #options * 28),
@@ -535,12 +560,13 @@ local function makeDropdown(parent, iconName, text, options, default, order, onC
 		o.MouseButton1Click:Connect(function()
 			btn.Text = opt
 			list.Visible = false
-			if onChanged then pcall(onChanged, opt) end
+			if onChanged then onChanged(opt) end
 		end)
 	end
 	btn.MouseButton1Click:Connect(function() list.Visible = not list.Visible end)
 end
 
+-- ESP/Aimbot state
 local ESPState = { Enabled = false, Box = false, Health = false, Name = false, Distance = false, Highlight = false }
 local ESPSettings = {
 	BoxColor = Color3.fromRGB(255, 70, 70),
@@ -751,10 +777,7 @@ local function espUpdate(character, data)
 		for _, f in ipairs(data.boxFrames) do f.BackgroundColor3 = col end
 		data.profileRefs.avatarStroke.Color = col
 	end
-	if data.highlight then
-		data.highlight.FillColor = col
-		data.highlight.OutlineColor = col
-	end
+	if data.highlight then data.highlight.FillColor = col data.highlight.OutlineColor = col end
 
 	data.profileRefs.avatar.Visible = ESPState.Name
 	data.profileRefs.nameLabel.Visible = ESPState.Name
@@ -811,14 +834,13 @@ local function setFOVEnabled(enabled)
 	updateFOVCircle(currentFOV)
 end
 updateFOVCircle(currentFOV)
-if camera then
-	camera:GetPropertyChangedSignal("ViewportSize"):Connect(function() updateFOVCircle(currentFOV) end)
-end
+if camera then camera:GetPropertyChangedSignal("ViewportSize"):Connect(function() updateFOVCircle(currentFOV) end) end
 
 local aimEnabled = false
 local aimPartName = "Head"
 local aimWallCheck = false
 local aimTarget = nil
+local silentAimEnabled = false
 
 local function getAimPart(character)
 	if not character then return nil end
@@ -857,10 +879,7 @@ local function hasClearLineOfSight(targetPlayer, targetPart)
 end
 
 RunService:BindToRenderStep("ScriptElite_FOV_AimAssist", Enum.RenderPriority.Camera.Value + 1, function(dt)
-	if not aimEnabled or not camera or currentFOV <= 0 then
-		aimTarget = nil
-		return
-	end
+	if not aimEnabled or not camera or currentFOV <= 0 then aimTarget = nil return end
 	local viewport = camera.ViewportSize
 	local center = Vector2.new(viewport.X * 0.5, viewport.Y * 0.5)
 	local radius = math.min(viewport.X, viewport.Y) * (currentFOV / 720)
@@ -884,8 +903,51 @@ RunService:BindToRenderStep("ScriptElite_FOV_AimAssist", Enum.RenderPriority.Cam
 	end
 
 	aimTarget = bestPart
-	if aimTarget and aimTarget.Parent then
+	if aimTarget and aimTarget.Parent and not silentAimEnabled then
 		camera.CFrame = CFrame.lookAt(camera.CFrame.Position, aimTarget.Position)
+	end
+end)
+
+if hookmetamethod then
+	local okHook, hookFn = pcall(function() return hookmetamethod end)
+	if okHook and type(hookFn) == "function" then
+		local oldNamecall
+		oldNamecall = hookFn(game, "__namecall", function(self, ...)
+			if aimEnabled and silentAimEnabled and aimTarget and aimTarget.Parent then
+				local method = getnamecallmethod()
+				if method == "Raycast" or method == "FindPartOnRay" or method == "FindPartOnRayWithIgnoreList" or method == "FindPartOnRayWithWhitelist" or method == "Ray" then
+					local args = {...}
+					if typeof(args[1]) == "Vector3" and typeof(args[2]) == "Vector3" then
+						local origin = args[1]
+						local newDir = aimTarget.Position - origin
+						if method == "Raycast" then
+							return oldNamecall(self, origin, newDir, args[3])
+						else
+							local unpack = table.unpack or unpack
+							return oldNamecall(self, origin, newDir, unpack(args, 3))
+						end
+					end
+				end
+			end
+			return oldNamecall(self, ...)
+		end)
+	end
+end
+
+pcall(function()
+	local mouse = player:GetMouse()
+	local mt = getrawmetatable and getrawmetatable(mouse)
+	if mt and mt.__index then
+		local old = mt.__index
+		setreadonly(mt, false)
+		mt.__index = function(t, k)
+			if aimEnabled and silentAimEnabled and aimTarget then
+				if k == "Hit" then return CFrame.new(aimTarget.Position) end
+				if k == "Target" then return aimTarget end
+			end
+			return old(t, k)
+		end
+		setreadonly(mt, true)
 	end
 end)
 
@@ -897,8 +959,9 @@ makeToggle(aimSec, "crosshair", "Enable Aimbot", false, 1, function(enabled)
 end)
 makeDropdown(aimSec, "user-round", "Aim Part", {"Head", "Torso", "Arms", "Legs"}, "Head", 2, function(value) aimPartName = value end)
 makeSlider(aimSec, "crosshair", "FOV", 0, 360, 150, 0, 3, updateFOVCircle)
-makeToggle(aimSec, "eye", "Wall Check", false, 4, function(enabled) aimWallCheck = enabled == true end)
-makeSlider(aimSec, "map-pin", "Aim Range", 10, 500, AimRangeMeters, 0, 5, function(value)
+makeToggle(aimSec, "zap", "Silent Aim", false, 4, function(enabled) silentAimEnabled = enabled == true end)
+makeToggle(aimSec, "eye", "Wall Check", false, 5, function(enabled) aimWallCheck = enabled == true end)
+makeSlider(aimSec, "map-pin", "Aim Range", 10, 500, AimRangeMeters, 0, 6, function(value)
 	AimRangeMeters = value
 	updateAimMaxStuds()
 end)

@@ -754,7 +754,10 @@ local function espUpdate(character, data)
 		for _, f in ipairs(data.boxFrames) do f.BackgroundColor3 = col end
 		data.profileRefs.avatarStroke.Color = col
 	end
-	if data.highlight then data.highlight.FillColor = col data.highlight.OutlineColor = col end
+	if data.highlight then
+		data.highlight.FillColor = col
+		data.highlight.OutlineColor = col
+	end
 
 	data.profileRefs.avatar.Visible = ESPState.Name
 	data.profileRefs.nameLabel.Visible = ESPState.Name
@@ -857,7 +860,10 @@ local function hasClearLineOfSight(targetPlayer, targetPart)
 end
 
 RunService:BindToRenderStep("ScriptElite_FOV_AimAssist", Enum.RenderPriority.Camera.Value + 1, function(dt)
-	if not aimEnabled or not camera or currentFOV <= 0 then aimTarget = nil return end
+	if not aimEnabled or not camera or currentFOV <= 0 then
+		aimTarget = nil
+		return
+	end
 	local viewport = camera.ViewportSize
 	local center = Vector2.new(viewport.X * 0.5, viewport.Y * 0.5)
 	local radius = math.min(viewport.X, viewport.Y) * (currentFOV / 720)
